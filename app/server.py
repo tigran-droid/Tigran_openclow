@@ -2,8 +2,9 @@
 """Chris's news app: the page and its small API, on 127.0.0.1:8790 behind Caddy.
 
 The page shell (HTML, script, icons, service worker) is public so the browser
-can install it; every bit of content comes from /api/* and needs the login
-cookie, which /api/login gives for the right password. Only a hash of the
+can install it; every bit of content comes from /api/*. With no password set
+the API is open to anyone with the link. Once set_password.py has set one, the
+API needs the login cookie that /api/login gives for it. Only a hash of the
 password and of each session token is stored.
 """
 import hashlib, hmac, json, os, re, secrets, sys, time
@@ -68,6 +69,8 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def session(self):
+        if not load("password.json", None):
+            return True  # no password set (Tigran's choice, 28 Dec 2026): the app is open to anyone with the link
         m = re.search(rf"(?:^|;\s*){COOKIE}=([A-Za-z0-9_-]+)", self.headers.get("Cookie", ""))
         if not m:
             return False
