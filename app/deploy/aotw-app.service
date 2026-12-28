@@ -1,0 +1,15 @@
+[Unit]
+Description=Chris's news app (page and API on 127.0.0.1:8790)
+After=network-online.target
+
+[Service]
+ExecStart=/opt/aotw-app/venv/bin/python /opt/aotw-app/server.py
+Restart=always
+RestartSec=5
+MemoryMax=150M
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/aotw-app
+
+[Install]
+WantedBy=multi-user.target

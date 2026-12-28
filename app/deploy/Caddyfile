@@ -1,0 +1,6 @@
+# Chris's news app. Caddy gets the HTTPS certificate itself (Let's Encrypt).
+2-28-22-143.sslip.io {
+	encode gzip
+	header X-Robots-Tag "noindex, nofollow"
+	reverse_proxy 127.0.0.1:8790
+}

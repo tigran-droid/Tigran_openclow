@@ -1,0 +1,10 @@
+[Unit]
+Description=Save the latest sent brief for the app and notify Chris's devices
+
+[Service]
+Type=oneshot
+ExecStart=/opt/aotw-app/venv/bin/python /opt/aotw-app/archive.py
+MemoryMax=150M
+NoNewPrivileges=true
+ProtectSystem=strict
+ReadWritePaths=/var/lib/aotw-app
