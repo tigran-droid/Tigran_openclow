@@ -281,7 +281,7 @@ $("promptBtn").onclick = async () => {
 };
 
 // ---- the design: each press shows the next one, and this device remembers it
-const DESIGNS = [["night", "Night"], ["paper", "Paper"], ["sea", "Sea"]];
+const DESIGNS = [["night", "Night"], ["paper", "Cream"], ["sea", "Sea"]];
 let turns = Math.max(0, DESIGNS.findIndex((d) => d[0] === document.documentElement.dataset.look));
 function paintLook() {
   const [id, name] = DESIGNS[turns % DESIGNS.length];

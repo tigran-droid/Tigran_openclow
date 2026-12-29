@@ -5,9 +5,9 @@ const LOOKS = {
   night: {mix: "lighter", tint: ["#ffffff", "#c9bfff", "#a99cf0", "#99dbf7", "#fabadb"], line: "#eceae4", bar: "#000000",
     node: [[0, "rgba(255,255,255,.95)"], [.14, "rgba(201,191,255,.5)"], [1, "rgba(130,115,235,0)"]],
     sun: [[0, "#fff"], [.1, "rgba(220,212,255,.85)"], [.35, "rgba(150,135,240,.28)"], [1, "rgba(120,105,230,0)"]]},
-  paper: {mix: "source-over", tint: ["#1d1411", "#1d1411", "#5a3a2e", "#0f6a70", "#a81c36"], line: "#1d1411", bar: "#f8dccb",
-    node: [[0, "#1d1411"], [.13, "#1d1411"], [.17, "rgba(29,20,17,0)"], [1, "rgba(29,20,17,0)"]],
-    sun: [[0, "#a81c36"], [.2, "#a81c36"], [.23, "rgba(168,28,54,0)"], [1, "rgba(168,28,54,0)"]]},
+  paper: {mix: "source-over", mid: .5, tint: ["#15130f", "#15130f", "#15130f", "#ee3d0f", "#f0e9da"], line: "#15130f", bar: "#e6dccb",
+    node: [[0, "#15130f"], [.17, "#15130f"], [.2, "rgba(21,19,15,0)"], [1, "rgba(21,19,15,0)"]],
+    sun: [[0, "#ee3d0f"], [.3, "#ee3d0f"], [.33, "rgba(238,61,15,0)"], [1, "rgba(238,61,15,0)"]]},
   sea: {mix: "source-over", tint: ["#ffffff", "#bcd3ff", "#7fb0ff", "#7ff0ff", "#ffd93b"], line: "#ffd93b", bar: "#1650e8",
     node: [[0, "#fff"], [.12, "rgba(255,255,255,.8)"], [.2, "rgba(255,255,255,.18)"], [1, "rgba(255,255,255,0)"]],
     sun: [[0, "#ffd93b"], [.24, "#ffd93b"], [.27, "rgba(255,217,59,.25)"], [1, "rgba(255,217,59,0)"]]},
@@ -71,7 +71,7 @@ window.dust = function (canvas) {
     const look = lookNow(), glow = stamp(look, "node");
     const p = still ? 1 : Math.min(1, (now - begin) / 2200), g = 1 - Math.pow(1 - p, 4);
     const a = still ? .4 : .4 + now * .00007, ca = Math.cos(a), sa = Math.sin(a);
-    const R = Math.min(w * .4, h * .44), cx = w / 2, cy = h * .72;
+    const R = Math.min(w * .4, h * .44), cx = w / 2, cy = h * (look.mid || .72);
     ctx.clearRect(0, 0, w, h);
     ctx.globalCompositeOperation = look.mix;
     let tint = -1;
