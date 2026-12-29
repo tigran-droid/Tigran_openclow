@@ -46,9 +46,11 @@ function drawDays(current, stories) {
 // Clicking the day that is already open changes no hash, so open it directly.
 function go(to) { if (location.hash.slice(1) === to) route(to); else location.hash = to; }
 function route(to) {
-  $("newsBtn").setAttribute("aria-current", to === "sources" || to.startsWith("data") ? "false" : "page");
+  $("newsBtn").setAttribute("aria-current", ["sources", "briefs"].includes(to) || to.startsWith("data") ? "false" : "page");
   $("sourcesBtn").setAttribute("aria-current", to === "sources" ? "page" : "false");
   $("dataBtn").setAttribute("aria-current", to.startsWith("data") ? "page" : "false");
+  $("briefsBtn").setAttribute("aria-current", to === "briefs" ? "page" : "false");
+  if (to === "briefs") return openBriefs();
   if (to === "sources") return openSources();
   if (to.startsWith("data")) return openData(to.slice(5));
   return openDay(days.some((d) => d.day === to) ? to : (days[0] || {}).day);
@@ -107,6 +109,45 @@ function panel(title, nodes) {
 }
 $("panelClose").onclick = () => $("panel").classList.add("hide");
 $("panel").onclick = (e) => { if (e.target === $("panel")) $("panel").classList.add("hide"); };
+
+// ---- the Briefs page (#briefs): the last ten mornings, on one wave
+function openBriefs() {
+  const list = [...days].reverse(), page = $("page");   // oldest left, newest right
+  drawDays();
+  const back = el("button", "back", "← All days"); back.onclick = () => $("app").classList.remove("reading");
+  $("app").classList.add("reading");
+  document.querySelector(".main").scrollTop = 0;
+  if (!list.length) { page.replaceChildren(back, el("h1", "big", "Briefs"), el("p", "briefing", "The first brief appears here after the next morning run.")); return; }
+  let at = list.length - 1, redraw = () => {};
+  const stage = el("div", "stage"), canvas = el("canvas"), dots = el("div", "dots"), card = el("article", "morning");
+  canvas.setAttribute("aria-hidden", "true"); dots.setAttribute("role", "tablist"); dots.setAttribute("aria-label", "The last mornings"); card.setAttribute("role", "tabpanel"); card.id = "morning";
+  const part = (d, o) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", {...o, timeZone: "UTC"});
+  function choose(i, focus) {
+    at = Math.max(0, Math.min(list.length - 1, i));
+    const d = list[at];
+    [...dots.children].forEach((b, n) => { b.setAttribute("aria-selected", String(n === at)); b.tabIndex = n === at ? 0 : -1; });
+    if (focus) dots.children[at].focus();
+    const num = el("p", "num", part(d.day, {day: "numeric"})), side = el("div"), ul = el("ul");
+    for (const t of d.titles) ul.append(el("li", null, t));
+    const open = el("button", "link"); open.append(el("b", null, "Open this brief"), el("i", null, "→")); open.onclick = () => go(d.day);
+    side.append(el("h2", null, part(d.day, {month: "long"})), el("p", "when", part(d.day, {weekday: "long"})), ul, open);
+    card.replaceChildren(num, side);
+    if (!calm) card.animate([{opacity: .2, transform: "translateY(10px)"}, {opacity: 1, transform: "none"}], {duration: 320, easing: "cubic-bezier(.2,.8,.2,1)"});
+    redraw();
+  }
+  list.forEach((d, i) => {
+    const b = el("button", null, part(d.day, {day: "numeric"}));
+    b.setAttribute("role", "tab"); b.setAttribute("aria-controls", "morning"); b.setAttribute("aria-label", nice(d.day, true));
+    b.onclick = () => choose(i); b.onpointerenter = (e) => { if (e.pointerType === "mouse") choose(i); };
+    dots.append(b);
+  });
+  dots.onkeydown = (e) => { const s = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (s) { e.preventDefault(); choose(at + s, true); } };
+  stage.append(canvas, dots);
+  page.replaceChildren(back, el("h1", "big", "Briefs"), el("p", "briefing", list.length > 1 ? `The last ${list.length} mornings. Pick a light on the wave.` : "Every morning adds a light to the wave."), stage, card);
+  redraw = wave(canvas, list.length, () => at);
+  choose(at);
+}
+$("briefsBtn").onclick = () => go("briefs");
 
 // ---- the Sources page (#sources)
 function ago(day) {

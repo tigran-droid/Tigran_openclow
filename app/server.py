@@ -19,6 +19,7 @@ STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
          ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2"}
 COOKIE, YEAR = "aotw", 365 * 86400
+SHOWN = 10
 
 
 def password_ok(given):
@@ -77,10 +78,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(401, {"error": "login"})
         if path == "/api/days":
             days = []
-            for f in sorted(os.listdir(DAYS) if os.path.isdir(DAYS) else [], reverse=True):
-                if f.endswith(".json"):
-                    d = json.load(open(os.path.join(DAYS, f), encoding="utf-8"))
-                    days.append({"day": d["day"], "headline": d["news"][0]["title"] if d["news"] else "", "count": len(d["news"])})
+            # The app shows the last ten briefs; older files stay in the folder.
+            files = sorted((f for f in os.listdir(DAYS) if f.endswith(".json")) if os.path.isdir(DAYS) else [], reverse=True)[:SHOWN]
+            for f in files:
+                d = json.load(open(os.path.join(DAYS, f), encoding="utf-8"))
+                days.append({"day": d["day"], "headline": d["news"][0]["title"] if d["news"] else "", "titles": [n["title"] for n in d["news"]]})
             return self.send(200, days)
         m = re.fullmatch(r"/api/day/(\d{4}-\d{2}-\d{2})", path)
         if m:

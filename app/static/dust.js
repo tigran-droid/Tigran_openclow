@@ -87,3 +87,50 @@ window.dust = function (canvas) {
   document.addEventListener("visibilitychange", wake);
   wake();
 };
+
+// The Briefs page: one wave of the same dust, with a light for every morning.
+// `at()` gives the chosen one; the newest rides at the right, on the crest.
+window.wave = function (canvas, count, at) {
+  const ctx = canvas.getContext("2d"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const TINT = ["#ffffff", "#c9bfff", "#a99cf0", "#99dbf7"];
+  const n = innerWidth < 760 ? 2600 : 6500, bell = () => (Math.random() + Math.random() + Math.random() + Math.random() - 2) / 2;
+  const pts = Array.from({length: n}, (_, i) => ({x: Math.random(), d: bell(), s: .7 + Math.random() * .9, a: .25 + Math.random() * .75, tint: Math.floor(i / n * 4), f: Math.random() * 6.28}));
+  const glow = document.createElement("canvas"); glow.width = glow.height = 96;
+  const gx = glow.getContext("2d"), gr = gx.createRadialGradient(48, 48, 0, 48, 48, 48);
+  gr.addColorStop(0, "#fff"); gr.addColorStop(.1, "rgba(220,212,255,.85)"); gr.addColorStop(.35, "rgba(150,135,240,.28)"); gr.addColorStop(1, "rgba(120,105,230,0)");
+  gx.fillStyle = gr; gx.fillRect(0, 0, 96, 96);
+  let w = 0, h = 0, raf = 0, last = 0, seen = true, pos = at(), begin = performance.now();
+  // Low and calm on the left, tall on the right.
+  const line = (x, t) => h * (.6 - .16 * x) - Math.sin(x * 9.4 - t + .9) * h * (.09 + .2 * x * x);
+  const size = () => { const d = Math.min(devicePixelRatio || 1, 2); w = canvas.clientWidth; h = canvas.clientHeight; canvas.width = w * d; canvas.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0); };
+  function draw(now) {
+    const t = still ? 0 : now * .00035, g = still ? 1 : 1 - Math.pow(1 - Math.min(1, (now - begin) / 1500), 3);
+    pos += (at() - pos) * (still ? 1 : .16);
+    ctx.clearRect(0, 0, w, h); ctx.globalCompositeOperation = "lighter";
+    let tint = -1;
+    for (const p of pts) {
+      if (p.x > g) continue;
+      const near = Math.max(0, 1 - Math.abs(p.x * count - .5 - pos) / 1.1), wide = h * (.05 + .1 * p.x) * (1 + near * .5);
+      if (p.tint !== tint) ctx.fillStyle = TINT[tint = p.tint];
+      ctx.globalAlpha = Math.min(1, p.a * (.42 + near * .6) * (1 - Math.abs(p.d) * .75));
+      ctx.fillRect(p.x * w, line(p.x, t) + p.d * wide + Math.sin(t * 3 + p.f) * 2, p.s, p.s);
+    }
+    for (let i = 0; i < count; i++) {
+      const x = (i + .5) / count, on = Math.max(0, 1 - Math.abs(i - pos)), s = 26 + on * 74, y = line(x, t);
+      if (x > g) continue;
+      if (on > .02) { ctx.globalAlpha = on * .5; ctx.fillStyle = "#eceae4"; ctx.fillRect(x * w - .5, y + 8, 1, h - y - 8); }
+      ctx.globalAlpha = .55 + on * .45; ctx.drawImage(glow, x * w - s / 2, y - s / 2, s, s);
+    }
+    ctx.globalAlpha = 1;
+  }
+  function loop(now) {
+    if (!canvas.isConnected) { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); document.removeEventListener("visibilitychange", wake); return; }
+    raf = seen && !document.hidden ? requestAnimationFrame(loop) : 0;
+    if (now - last < 30) return;
+    last = now; draw(now);
+  }
+  const wake = () => { if (!still && !raf && seen && !document.hidden) raf = requestAnimationFrame(loop); };
+  const io = new IntersectionObserver((e) => { seen = e[0].isIntersecting; wake(); }), ro = new ResizeObserver(() => { size(); draw(performance.now()); });
+  io.observe(canvas); ro.observe(canvas); document.addEventListener("visibilitychange", wake); wake();
+  return () => { if (still) draw(performance.now()); };
+};
