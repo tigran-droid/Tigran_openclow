@@ -1458,3 +1458,15 @@ Anything listed here will not be collected again.
 - 2026-10-26 | https://x.com/emollick/status/2114503849826549842 | @emollick — post
 - 2026-10-26 | https://x.com/emollick/status/2114404221021778347 | @emollick — post
 - 2026-10-26 | https://x.com/emollick/status/2114337256865493250 | @emollick — post
+- 2026-12-29 | https://bsky.app/profile/emollick.bsky.social/post/3n5qgtrz6dk2u | @emollick.bsky.social — post
+- 2026-12-29 | https://bsky.app/profile/emollick.bsky.social/post/3n5ovqbzwnc2m | @emollick.bsky.social — post
+- 2026-12-29 | https://bsky.app/profile/emollick.bsky.social/post/3n5ov3lltrk2m | @emollick.bsky.social — post
+- 2026-12-29 | https://www.youtube.com/watch?v=bEwEaXOyqTw | A Little AI News, a Lot of Vibe Coding
+- 2026-12-29 | https://www.youtube.com/watch?v=KlnjMNbRzaQ | The Most Powerful ChatGPT 6.3 Astra Prompts
+- 2026-12-29 | https://www.youtube.com/watch?v=a4_k5AFqFio | Elad Gil's 99% vs. 1% Essay: Why the AI Gap Is Widening in 2027
+- 2026-12-29 | https://www.youtube.com/watch?v=UTdLYCysIFE | How Anthropic Uses Claude to Prevent Crashes
+- 2026-12-29 | https://www.youtube.com/watch?v=zVrcMZuhml0 | The Most Important AI Stories of 2026
+- 2026-12-29 | https://www.youtube.com/watch?v=1UDYWmmcplE | The New Age of AI Models We Can t Use
+- 2026-12-29 | https://www.youtube.com/watch?v=Q8XIQtUTOV0 | AI models that can work persistently for weeks are arriving now.
+- 2026-12-29 | https://www.youtube.com/watch?v=UVP0WLQx9ew | One rule tells a farmer to wait five days. The very next sentence says 24 hours.
+- 2026-12-29 | https://www.youtube.com/watch?v=WInK7sMtwck | Moonshots Hot Seat: Our Hardest Questions on P(Doom), Aliens, Cryo &amp; the Meaning of Life | EP #324
