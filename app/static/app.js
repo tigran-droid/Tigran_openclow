@@ -149,6 +149,25 @@ function openBriefs() {
 }
 $("briefsBtn").onclick = () => go("briefs");
 
+// What kind of source it is, as a small badge on its logo.
+const MARKS = {
+  "YouTube channel": ["#ff0033", "M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"],
+  "X account": ["#000", "M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"],
+  "Bluesky account": ["#1185fe", "M12 10.8c-1.087-2.114-4.046-6.053-6.798-7.995C2.566.944 1.561 1.266.902 1.565.139 1.908 0 3.08 0 3.768c0 .69.378 5.65.624 6.479.815 2.736 3.713 3.66 6.383 3.364.136-.02.275-.039.415-.056-.138.022-.276.04-.415.056-3.912.58-7.387 2.005-2.83 7.078 5.013 5.19 6.87-1.113 7.823-4.308.953 3.195 2.05 9.271 7.733 4.308 4.267-4.308 1.172-6.498-2.74-7.078a8.741 8.741 0 0 1-.415-.056c.14.017.279.036.415.056 2.67.297 5.568-.628 6.383-3.364.246-.828.624-5.79.624-6.478 0-.69-.139-1.861-.902-2.206-.659-.298-1.664-.62-4.3 1.24C16.046 4.748 13.087 8.687 12 10.8Z"],
+  "Podcast": ["#8e4ec6", "M19.199 24C19.199 13.467 10.533 4.8 0 4.8V0c13.165 0 24 10.835 24 24h-4.801zM3.291 17.415c1.814 0 3.293 1.479 3.293 3.295 0 1.813-1.485 3.29-3.301 3.29C1.47 24 0 22.526 0 20.71s1.475-3.294 3.291-3.295zM15.909 24h-4.665c0-6.169-5.075-11.245-11.244-11.245V8.09c8.727 0 15.909 7.184 15.909 15.91z"],
+  "Articles": ["#eceae4", "M5 3h10l4 4v14H5zM8 9.5h5M8 13h8M8 16.5h8"],
+};
+function logoOf(s) {
+  const box = el("span", "logo"), [bg, d] = MARKS[s.type] || MARKS.Articles;
+  if (s.logo) { const i = el("img"); i.src = "/api/logo/" + s.logo; i.alt = ""; i.loading = "lazy"; i.onerror = () => i.replaceWith(el("b", null, s.name.replace("@", "")[0].toUpperCase())); box.append(i); }
+  else box.append(el("b", null, s.name.replace("@", "")[0].toUpperCase()));
+  const mark = el("span", "mark"), svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"), p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true"); p.setAttribute("d", d);
+  if (s.type === "Articles") { p.setAttribute("fill", "none"); p.setAttribute("stroke", "#000"); p.setAttribute("stroke-width", "2"); } else p.setAttribute("fill", "#fff");
+  mark.style.background = bg; svg.append(p); mark.append(svg); box.append(mark);
+  return box;
+}
+
 // ---- the Sources page (#sources)
 function ago(day) {
   const n = Math.round((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(day)) / 864e5);
@@ -165,13 +184,23 @@ async function openSources() {
     parts.push(el("p", "briefing", `Every morning the agent reads these ${all.length} places before it writes. ${ok} of them published something in the last two weeks.`));
     parts.push(el("p", "when", "Last checked " + new Date(d.checked_at).toLocaleString("en-GB", {weekday: "long", hour: "2-digit", minute: "2-digit"}) + ". They are checked every four hours."));
   }
+  // Everyone at a glance: press a logo to go to that source.
+  const wall = el("div", "wall");
+  all.forEach((s, i) => {
+    const b = el("button"); b.append(logoOf(s), el("span", null, s.name.replace(/^@/, "").split(/ [|:"(]|: | on Bluesky/)[0]));
+    b.dataset.s = s.status; b.title = `${s.name}, ${s.type}, ${s.status}`;
+    b.onclick = () => $("source-" + i).scrollIntoView({behavior: calm ? "auto" : "smooth"});
+    wall.append(b);
+  });
+  if (all.length) parts.push(wall);
   let section = "";
-  for (const s of all) {
+  for (const [i, s] of all.entries()) {
     if (s.section !== section) parts.push(el("h2", null, section = s.section));
     const row = el("article", "story source"), left = el("div"), body = el("div");
     const h = el("h3"), a = el("a", null, s.name); if (safe(s.link)) { a.href = s.link; a.target = "_blank"; a.rel = "noopener"; } h.append(a);
     const st = el("p", "status", s.status); st.dataset.s = s.status;
-    left.append(h, st);
+    row.id = "source-" + i;
+    left.append(logoOf(s), h, el("p", "type", s.type), st);
     if (s.latest.length) left.append(el("p", "count", `${s.month}${s.capped ? " or more" : ""} new in the last 30 days`));
     if (s.note) body.append(el("p", "note", s.note));
     if (s.about) body.append(el("p", null, s.about));

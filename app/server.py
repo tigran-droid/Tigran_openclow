@@ -11,7 +11,7 @@ import hashlib, hmac, json, os, re, secrets, sys, time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import DAYS, github, load, save  # noqa: E402
+from common import DAYS, STATE, github, load, save  # noqa: E402
 import push  # noqa: E402
 from rawdata import DATA  # noqa: E402
 
@@ -90,6 +90,13 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, json.load(open(f, encoding="utf-8"))) if os.path.exists(f) else self.send(404, {"error": "no brief that day"})
         if path == "/api/sources":
             return self.send(200, load("sources.json", {"checked_at": "", "sources": []}))
+        m = re.fullmatch(r"/api/logo/([a-z0-9-]+\.(?:png|jpg|webp))", path)
+        if m:
+            f = os.path.join(STATE, "logos", m.group(1))
+            if not os.path.isfile(f):
+                return self.send(404, {"error": "no logo"})
+            with open(f, "rb") as fh:
+                return self.send(200, fh.read(), {"png": "image/png", "jpg": "image/jpeg", "webp": "image/webp"}[f.rsplit(".", 1)[1]], [("Cache-Control", "private, max-age=86400")])
         if path == "/api/data":
             return self.send(200, sorted((f[:-5] for f in os.listdir(DATA) if f.endswith(".json")), reverse=True) if os.path.isdir(DATA) else [])
         m = re.fullmatch(r"/api/data/(\d{4}-\d{2}-\d{2})(?:/(\d+))?", path)

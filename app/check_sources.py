@@ -10,7 +10,9 @@ import datetime, email.utils, html, os, re, sys, time, urllib.parse, urllib.requ
 from concurrent.futures import ThreadPoolExecutor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from common import github, save  # noqa: E402
+from common import STATE, github, save  # noqa: E402
+
+LOGOS = os.path.join(STATE, "logos")
 
 UA = {"User-Agent": "Mozilla/5.0 (content-agent collector)"}
 NOW = datetime.datetime.now(datetime.timezone.utc)
@@ -47,6 +49,41 @@ def meta(page, name):
     m = (re.search(rf'<meta[^>]+(?:name|property)="{name}"[^>]+content="([^"]*)"', page)
          or re.search(rf'<meta[^>]+content="([^"]*)"[^>]+(?:name|property)="{name}"', page))
     return html.unescape(m.group(1)).strip() if m else ""
+
+
+def logo(key, page_url, picture=""):
+    """Keep the source's own picture (channel or profile photo, site icon) in
+    logos/, so the page never loads it from someone else's server. Looked up
+    once a week; the old one stays if a new one cannot be had."""
+    name = re.sub(r"[^a-z0-9]+", "-", key.lower()).strip("-")
+    os.makedirs(LOGOS, exist_ok=True)
+    have = next((f for f in os.listdir(LOGOS) if f.rsplit(".", 1)[0] == name), None)
+    if have and time.time() - os.path.getmtime(os.path.join(LOGOS, have)) < 7 * 86400:
+        return have
+    site = "{0.scheme}://{0.netloc}".format(urllib.parse.urlsplit(page_url))
+    tries = [picture] if picture else []
+    if not picture:
+        try:
+            tags = re.findall(r"<link\b[^>]+>", get(site, 1))
+            for rel in ("apple-touch-icon", "icon"):
+                tries += [urllib.parse.urljoin(site, html.unescape(m.group(1))) for t in tags if re.search(rf'rel="[^"]*{rel}', t) for m in [re.search(r'href="([^"]+)"', t)] if m]
+        except Exception:
+            pass
+        tries += [site + "/apple-touch-icon.png", f"https://www.google.com/s2/favicons?sz=128&domain={urllib.parse.urlsplit(site).netloc}"]
+    for url in tries:
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=15) as r:
+                data = r.read(600_000)
+        except Exception:
+            continue
+        ext = "png" if data[:4] == b"\x89PNG" else "jpg" if data[:2] == b"\xff\xd8" else "webp" if data[8:12] == b"WEBP" else None
+        if ext and len(data) > 300:
+            if have:
+                os.remove(os.path.join(LOGOS, have))
+            with open(os.path.join(LOGOS, f"{name}.{ext}"), "wb") as f:
+                f.write(data)
+            return f"{name}.{ext}"
+    return have or ""
 
 
 def bluesky(link):
@@ -109,22 +146,34 @@ def page_entries(page, link):
 
 def check(section, link, feeds):
     host = urllib.parse.urlsplit(link).netloc.lower().removeprefix("www.")
-    row = {"section": SECTIONS[section], "link": link, "how": HOW[section], "name": host, "about": "", "latest": [], "month": 0, "capped": False}
+    row = {"section": SECTIONS[section], "link": link, "how": HOW[section], "name": host, "about": "", "latest": [], "month": 0, "capped": False, "logo": "",
+           "type": {"1": "Articles", "2": "YouTube channel", "3": "Podcast", "5": "X account"}[section]}
     if section == "5":
         handle = link.rstrip("/").split("/")[-1].lstrip("@")
         row["name"], row["about"] = KNOWN.get("x:" + handle.lower(), ("@" + handle, ""))
         # twitterapi.io closed on 19 Dec 2026 (HTTP 410). Remove this when the collector has a new provider.
+        # X gives no pictures without an account; two of them have a public one elsewhere.
+        photo = {"karpathy": "https://github.com/karpathy.png?size=200", "emollick": "bsky:emollick.bsky.social"}.get(handle.lower(), "")
+        if photo.startswith("bsky:"):
+            try:
+                import json
+                photo = json.loads(get("https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=" + photo[5:])).get("avatar", "")
+            except Exception:
+                photo = ""
+        row["logo"] = logo("x-" + handle, link, photo) if photo else ""
         return row | {"status": "Paused", "note": "The service we read X through closed on 19 December 2026. It starts again when there is a new one."}
     row["name"], row["about"] = KNOWN.get(host, (host, ""))
     row["about"] = row["about"] or ""
     try:
         if host == "bsky.app":
             who, items = bluesky(link)
-            row |= {"name": f"{who.get('displayName') or who['handle']} on Bluesky", "about": who.get("description", ""), "how": "The agent reads each new post, without reposts and one-liners."}
+            row |= {"name": f"{who.get('displayName') or who['handle']} on Bluesky", "about": who.get("description", ""), "how": "The agent reads each new post, without reposts and one-liners.", "type": "Bluesky account"}
+            row["logo"] = logo("bsky-" + who["handle"], link, who.get("avatar", "").replace("/avatar/", "/avatar_thumbnail/"))
         elif section == "2":
             page = get(link.rstrip("/") + "/videos")
             row["name"] = meta(page, "og:title") or "@" + link.rstrip("/").split("@")[-1]
             row["about"] = meta(page, "og:description")
+            row["logo"] = logo("yt-" + link.rstrip("/").split("@")[-1], link, meta(page, "og:image"))
             cid = re.search(r'"(?:externalId|channelId)":"(UC[\w-]{22})"', page)
             items = entries(get(f"https://www.youtube.com/feeds/videos.xml?channel_id={cid.group(1)}"))
         else:
@@ -133,6 +182,7 @@ def check(section, link, feeds):
                     row["about"] = meta(get(link), "description")
                 except Exception:
                     pass
+            row["logo"] = logo(host, link, "https://github.com/karpathy.png?size=200" if "karpathy" in host else "")
             feed = feeds.get(link.rstrip("/"))
             items = entries(get(feed)) if feed else page_entries(get(link), link)
         if not items:
