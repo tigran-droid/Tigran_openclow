@@ -22,6 +22,17 @@ TO="${1:?usage: deliver_and_verify.sh <chat-id> [brief-dir]}"
 DIR="${2:-/root/brief}"
 LOG="$DIR/deliver.log"
 
+# Why this check (29 Dec 2026): a run called this script as its very first step
+# and sent the parts an earlier, unfinished run had left here. The brief must be
+# written after today's collection: collect_blogs.py touches its state file on
+# every run, so parts older than that, or no collection in 90 minutes, are old.
+SEEN=/root/.collect_blogs_seen.json
+if [ ! -f "$DIR/01-briefing.txt" ] || [ "$DIR/01-briefing.txt" -ot "$SEEN" ] || [ -z "$(find "$SEEN" -mmin -90 2>/dev/null)" ]; then
+    echo "Nothing sent. The files in $DIR are missing or older than this run's collection."
+    echo "Run the collectors, write all ten files fresh, and call this script again as the LAST step."
+    exit 1
+fi
+
 : > "$LOG"
 setsid nohup python3 /root/deliver.py --to "$TO" --dir "$DIR" >>"$LOG" 2>&1 &
 
