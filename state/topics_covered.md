@@ -1,3 +1,10 @@
+- 2026-12-29 | AI migration continuity | find the disputed pricing decision in a half-written proposal
+- 2026-12-29 | recurring approval mistakes | check dependent templates when the limit changes
+- 2026-12-29 | board forecasts | measure completed bids instead of borrowing adoption percentages
+- 2026-12-29 | deliberate exceptions in AI tests | pair a required correction with a case the user wants left alone
+- 2026-12-29 | teach-back for software training | have a colleague adapt annotated instructions to a new task
+- 2026-12-29 | workload from AI checks | measure review cost and group flags by common fix
+
 - 2026-10-26 | information work before factory robots | target planning documents scheduling and coordination before physical automation
 - 2026-10-26 | AI improvement loops | separate machine execution from independent evaluation and acceptance
 - 2026-10-26 | AI-expanded management span | preserve local decision rights as executive visibility grows
