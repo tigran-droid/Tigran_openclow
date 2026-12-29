@@ -1,3 +1,10 @@
+- 2026-12-29 | Forecasts in board decks | define what would change your mind
+- 2026-12-29 | Repeat disputes | identify the earliest preventable moment
+- 2026-12-29 | Workshop independence | change the task after the trainer leaves
+- 2026-12-29 | Invoice holds | replay historical decisions and time false alarms
+- 2026-12-29 | Budget forecasts | revisit a past spending decision
+- 2026-12-29 | Peer training | test transfer on a changed example
+
 - 2026-10-26 | information work before factory robots | target planning documents scheduling and coordination before physical automation
 - 2026-10-26 | AI improvement loops | separate machine execution from independent evaluation and acceptance
 - 2026-10-26 | AI-expanded management span | preserve local decision rights as executive visibility grows
