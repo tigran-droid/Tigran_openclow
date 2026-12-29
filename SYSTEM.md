@@ -533,6 +533,8 @@ The 3-6 most important individual stories, as short items. For each:
 - a short headline of a few words on its own line, opened with `▸ `
 - then 3-6 short lines: what happened, the key number or name, and why it
   matters for an AI-transformation business
+- write the news in plain, simple English: everyday words, short sentences,
+  one idea per sentence, no jargon. The same plain wording goes in news/<TODAY>.md.
 One blank line between items. Never pad the list to reach six.
 
 Example of the shape (do not copy the content):
