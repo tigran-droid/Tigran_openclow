@@ -71,6 +71,7 @@ async function openDay(day) {
   if (d.briefing) parts.push(el("p", "briefing", d.briefing));
 
   parts.push(el("h2", null, "The news"));
+  const stories = el("div", "stories");
   news.forEach((n, i) => {
     const s = el("article", "story"), body = el("div");
     s.id = "story-" + i;
@@ -81,8 +82,9 @@ async function openDay(day) {
       body.append(a);
     }
     s.append(el("h3", null, n.title), body);
-    parts.push(s);
+    stories.append(s);
   });
+  parts.push(stories);
 
   const drafts = el("section");
   const more = (name, texts) => {
@@ -143,7 +145,7 @@ function openBriefs() {
   });
   dots.onkeydown = (e) => { const s = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (s) { e.preventDefault(); choose(at + s, true); } };
   stage.append(canvas, dots);
-  page.replaceChildren(back, el("h1", "big", "Briefs"), el("p", "briefing", list.length > 1 ? `The last ${list.length} mornings. Pick a light on the wave.` : "Every morning adds a light to the wave."), stage, card);
+  page.replaceChildren(back, el("h1", "big", "Briefs"), el("p", "briefing", list.length > 1 ? `The last ${list.length} mornings. Pick one on the wave.` : "Every morning adds a light to the wave."), stage, card);
   redraw = wave(canvas, list.length, () => at);
   choose(at);
 }
@@ -277,6 +279,30 @@ $("promptBtn").onclick = async () => {
   const p = await api("/api/prompt");
   panel("Prompt", [el("pre", "prompt", p.text)]);
 };
+
+// ---- the design: each press shows the next one, and this device remembers it
+const DESIGNS = [["night", "Night"], ["paper", "Paper"], ["sea", "Sea"]];
+let turns = Math.max(0, DESIGNS.findIndex((d) => d[0] === document.documentElement.dataset.look));
+function paintLook() {
+  const [id, name] = DESIGNS[turns % DESIGNS.length];
+  document.documentElement.dataset.look = id;
+  document.querySelector('meta[name="theme-color"]').content = LOOKS[id].bar;
+  $("lookBtn").lastElementChild.textContent = name;
+  $("lookBtn").setAttribute("aria-label", `Design: ${name}. Press for ${DESIGNS[(turns + 1) % DESIGNS.length][1]}.`);
+  $("lookBtn").firstElementChild.style.transform = `rotate(${turns * -120}deg)`;
+  dispatchEvent(new Event("look"));
+}
+$("lookBtn").onclick = () => {
+  turns++;
+  try { localStorage.setItem("look", DESIGNS[turns % DESIGNS.length][0]); } catch (_) {}
+  if (calm || !document.startViewTransition) return paintLook();
+  // The new design spreads out from the button, like a wave.
+  const b = $("lookBtn").getBoundingClientRect(), x = b.left + 22, y = b.top + b.height / 2, r = Math.hypot(Math.max(x, innerWidth - x), innerHeight);
+  document.startViewTransition(paintLook).ready.then(() => document.documentElement.animate(
+    {clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`]},
+    {duration: 650, easing: "cubic-bezier(.4,0,.2,1)", pseudoElement: "::view-transition-new(root)"})).catch(() => {});
+};
+paintLook();
 
 // ---- notifications
 const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
