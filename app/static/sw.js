@@ -1,6 +1,6 @@
 // Service worker: makes the page installable, keeps its shell for offline
 // opening, and shows the morning notification. News itself is never cached.
-const SHELL = "aotw-shell-v7";
+const SHELL = "aotw-shell-v8";
 const FILES = ["/", "/app.js", "/dust.js", "/logo.png", "/inter-normal.woff2", "/instrument-serif-normal.woff2", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES))); self.skipWaiting(); });
@@ -17,7 +17,7 @@ self.addEventListener("fetch", (e) => {
 self.addEventListener("push", (e) => {
   let m = {title: "AotW News", body: "Your brief is ready.", url: "/"};
   try { m = Object.assign(m, e.data.json()); } catch (_) {}
-  e.waitUntil(self.registration.showNotification(m.title, {body: m.body, icon: "/icon-192.png", badge: "/icon-192.png", data: {url: m.url}, tag: "aotw-brief"}));
+  e.waitUntil(self.registration.showNotification(m.title, {body: m.body, icon: "/icon-192.png", badge: "/icon-192.png", data: {url: m.url}, tag: "aotw-brief", renotify: true}));
 });
 self.addEventListener("notificationclick", (e) => {
   e.notification.close();

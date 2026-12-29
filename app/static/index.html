@@ -32,11 +32,15 @@ h1,h2,h3,p{margin:0}
 .pill{background:#fff;color:#000;border-radius:99px;padding:0 20px;min-height:44px;font-weight:500;font-size:15px;white-space:nowrap;transition:background .2s}
 .pill:hover{background:var(--warm)}
 #notifyBtn{background:transparent;color:var(--warm);box-shadow:inset 0 0 0 1px var(--line);display:inline-flex;align-items:center;gap:12px;padding:0 14px 0 18px}
+#notifyBtn{-webkit-tap-highlight-color:transparent;touch-action:manipulation;user-select:none}
 #notifyBtn:hover{box-shadow:inset 0 0 0 1px var(--soft)}
-.sw{width:38px;height:22px;border-radius:99px;background:#eceae433;position:relative;transition:background .2s}
-.sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--warm);transition:transform .2s cubic-bezier(.2,.8,.2,1),background .2s}
-[aria-checked="true"] .sw{background:#9be8b4}
-[aria-checked="true"] .sw::after{transform:translateX(16px);background:#000}
+.sw{width:44px;height:26px;border-radius:99px;background:#eceae42e;position:relative;transition:background .32s ease,box-shadow .32s ease}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:99px;background:var(--warm);transition:transform .38s cubic-bezier(.3,1.35,.5,1),width .18s ease,background .32s ease}
+#notifyBtn:active .sw::after{width:25px}
+[aria-checked="true"]:active .sw::after{transform:translateX(13px)!important}
+[aria-checked="true"] .sw{background:#a99cf0;box-shadow:0 0 18px #a99cf073}
+[aria-checked="true"] .sw::after{transform:translateX(18px);background:#fff}
+@media (prefers-reduced-motion:reduce){.sw,.sw::after{transition:none}}
 
 /* login (only shown if a password is set) */
 #login{min-height:100%;display:grid;place-items:center;padding:24px}
@@ -188,7 +192,7 @@ h2{font:400 clamp(34px,4.35vw,60px)/1.04 var(--serif);letter-spacing:-.015em;mar
       <button id="dataBtn">Data</button>
       <button id="promptBtn">Prompt</button>
     </nav>
-    <button class="pill" id="notifyBtn" role="switch" aria-checked="false">Notifications<span class="sw"></span></button>
+    <button class="pill" id="notifyBtn" role="switch" aria-checked="false"><span>Notifications</span><span class="sw"></span></button>
   </header>
   <nav class="side" id="days" aria-label="News by day"></nav>
   <main class="main"><div class="page" id="page"></div></main>

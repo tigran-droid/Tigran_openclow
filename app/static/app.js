@@ -253,9 +253,10 @@ $("promptBtn").onclick = async () => {
 const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
 // One switch: press to turn on, press again to turn off, for this device only.
 function setSwitch(on, text) {
+  // Only values change, never the elements, so the knob can glide.
   const b = $("notifyBtn");
-  b.replaceChildren(document.createTextNode(text || "Notifications"));
-  if (!text) b.append(el("span", "sw"));
+  b.firstElementChild.textContent = text || "Notifications";
+  b.lastElementChild.classList.toggle("hide", !!text);
   b.setAttribute("aria-checked", String(!!on));
 }
 async function notifyState() {
@@ -272,20 +273,21 @@ async function notifyState() {
 $("notifyBtn").onclick = async () => {
   const btn = $("notifyBtn"), on = btn.getAttribute("aria-checked") === "true";
   const post = (path, body) => api(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
-  btn.disabled = true;
+  if (btn.dataset.busy) return;
+  btn.dataset.busy = "1";
+  setSwitch(!on);   // move at once; the browser and server follow, and it moves back if they refuse
   try {
     const asked = on ? null : await Notification.requestPermission();
     const reg = await navigator.serviceWorker.ready, old = await reg.pushManager.getSubscription();
     if (on) {
-      if (old) { await post("/api/push/unsubscribe", {endpoint: old.endpoint}); await old.unsubscribe(); }
+      if (old) await Promise.all([post("/api/push/unsubscribe", {endpoint: old.endpoint}), old.unsubscribe()]);
     } else {
       if (asked !== "granted") { setSwitch(false, "Blocked in browser settings"); return; }
       const {key} = await api("/api/push/key");
       await post("/api/push/subscribe", old || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64(key)}));
     }
-    await notifyState();
-  } catch (e) { if (e.message !== "login") setSwitch(on, "Did not work, try again"); }
-  finally { btn.disabled = false; }
+  } catch (e) { if (e.message !== "login") { setSwitch(on, "Did not work, try again"); setTimeout(notifyState, 2500); } }
+  finally { delete btn.dataset.busy; }
 };
 
 // ---- start
