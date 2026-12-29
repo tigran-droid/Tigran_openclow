@@ -16,7 +16,7 @@ UA = {"User-Agent": "Mozilla/5.0 (content-agent collector)"}
 NOW = datetime.datetime.now(datetime.timezone.utc)
 QUIET_AFTER = 14  # days without anything new
 SECTIONS = {"1": "Blogs and news", "2": "YouTube channels", "3": "Podcasts", "5": "X accounts"}
-HOW = {"1": "The agent reads the full text of each new article.",
+HOW = {"1": "The agent reads each new article, or its short introduction when it does not open the full page.",
        "2": "The agent reads the full transcript of each new video.",
        "3": "The agent reads the transcript, or the show notes if there is none.",
        "5": "The agent reads each new post, without reposts and one-liners."}

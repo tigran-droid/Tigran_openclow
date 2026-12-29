@@ -80,6 +80,15 @@ def main():
             save("archive.json", state)
             print(f"{day}: links added from GitHub")
 
+    # Everything the agent collected before it wrote, for the Data page.
+    if not state.get("data"):
+        import rawdata
+        n = rawdata.fetch(day)
+        if n:
+            state["data"] = True
+            save("archive.json", state)
+            print(f"{day}: {n} collected items kept")
+
     if not state.get("notified"):
         import push
         doc = json.load(open(path, encoding="utf-8"))

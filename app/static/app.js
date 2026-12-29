@@ -46,8 +46,11 @@ function drawDays(current, stories) {
 // Clicking the day that is already open changes no hash, so open it directly.
 function go(to) { if (location.hash.slice(1) === to) route(to); else location.hash = to; }
 function route(to) {
+  $("newsBtn").setAttribute("aria-current", to === "sources" || to.startsWith("data") ? "false" : "page");
   $("sourcesBtn").setAttribute("aria-current", to === "sources" ? "page" : "false");
+  $("dataBtn").setAttribute("aria-current", to.startsWith("data") ? "page" : "false");
   if (to === "sources") return openSources();
+  if (to.startsWith("data")) return openData(to.slice(5));
   return openDay(days.some((d) => d.day === to) ? to : (days[0] || {}).day);
 }
 
@@ -147,6 +150,57 @@ async function openSources() {
   document.querySelector(".main").scrollTop = 0;
 }
 $("sourcesBtn").onclick = () => go("sources");
+$("newsBtn").onclick = () => go((days[0] || {}).day || "");
+
+// ---- the Data page (#data, #data/2026-12-28): everything collected, before the summary
+async function openData(want) {
+  const list = await api("/api/data"), day = list.includes(want) ? want : list[0], page = $("page");
+  const back = el("button", "back", "← All days"); back.onclick = () => $("app").classList.remove("reading");
+  $("days").replaceChildren(...list.map((d) => {
+    const b = el("button", "day", nice(d, true)); b.setAttribute("aria-current", String(d === day));
+    b.onclick = () => go("data/" + d); return b;
+  }));
+  $("app").classList.add("reading");
+  document.querySelector(".main").scrollTop = 0;
+  if (!day) { page.replaceChildren(back, el("h1", "big", "Data"), el("p", "briefing", "Nothing is kept yet. The next morning run fills this page.")); return; }
+  const d = await api("/api/data/" + day), words = d.items.reduce((n, i) => n + i.words, 0), used = d.items.filter((i) => i.used).length;
+  const num = (n) => n.toLocaleString("en-GB");
+  const parts = [back, el("h1", "big", "Data"),
+    el("p", "briefing", `Everything the agent collected on ${nice(day, true)}, exactly as it came in, before any summary: ${num(d.items.length)} items and ${num(words)} words.`)];
+  if (used) parts.push(el("p", "when", `${used} of them became news stories that day.`));
+  for (const kind of ["Article", "YouTube video", "X post"]) {
+    const group = d.items.map((x, i) => [x, i]).filter(([x]) => x.kind === kind);
+    if (!group.length) continue;
+    parts.push(el("h2", null, kind + "s"));
+    const box = el("section");
+    for (const [x, i] of group) {
+      const det = el("details", "more raw"), sum = el("summary"), head = el("span");
+      const at = new Date(x.published), facts = [];
+      if (!isNaN(at)) facts.push(at.toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit"}));
+      facts.push(x.words ? num(x.words) + " words" : "no text could be read");
+      const info = el("small", null, facts.join(", "));
+      if (x.used) info.append(el("em", null, "In the news"));
+      head.append(document.createTextNode(x.title), info); sum.append(head); det.append(sum);
+      const body = el("div", "rawtext"); det.append(body);
+      det.ontoggle = async () => {
+        if (!det.open || body.childElementCount) return;
+        body.append(el("p", "empty", "Loading…"));
+        const full = await api(`/api/data/${day}/${i}`), out = [];
+        if (safe(full.url)) { const a = el("a", "link"); a.href = full.url; a.target = "_blank"; a.rel = "noopener"; a.append(el("b", null, "Open the original on " + new URL(full.url).hostname.replace(/^www\./, "")), el("i", null, "→")); out.push(a); }
+        // A transcript arrives as one endless line: break it every few sentences to make it readable.
+        for (const p of (full.text || "There is no text for this one.").split(/\n{2,}/)) {
+          const bits = p.length > 900 ? p.match(/(?:[^.!?]+[.!?]+["”')\]]*\s*){1,5}|.+$/gs) || [p] : [p];
+          bits.forEach((b) => out.push(el("p", null, b.trim())));
+        }
+        body.replaceChildren(...out);
+      };
+      box.append(det);
+    }
+    parts.push(box);
+  }
+  page.replaceChildren(...parts);
+}
+$("dataBtn").onclick = () => go("data");
 
 $("promptBtn").onclick = async () => {
   panel("Prompt", [el("p", "empty", "Loading…")]);

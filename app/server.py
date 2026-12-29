@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from common import DAYS, github, load, save  # noqa: E402
 import push  # noqa: E402
+from rawdata import DATA  # noqa: E402
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
@@ -87,6 +88,20 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, json.load(open(f, encoding="utf-8"))) if os.path.exists(f) else self.send(404, {"error": "no brief that day"})
         if path == "/api/sources":
             return self.send(200, load("sources.json", {"checked_at": "", "sources": []}))
+        if path == "/api/data":
+            return self.send(200, sorted((f[:-5] for f in os.listdir(DATA) if f.endswith(".json")), reverse=True) if os.path.isdir(DATA) else [])
+        m = re.fullmatch(r"/api/data/(\d{4}-\d{2}-\d{2})(?:/(\d+))?", path)
+        if m:
+            f = os.path.join(DATA, m.group(1) + ".json")
+            if not os.path.exists(f):
+                return self.send(404, {"error": "nothing kept for that day"})
+            items = json.load(open(f, encoding="utf-8"))["items"]
+            if m.group(2):  # one item with its full text
+                return self.send(200, items[int(m.group(2))]) if int(m.group(2)) < len(items) else self.send(404, {"error": "not found"})
+            brief, used = os.path.join(DAYS, m.group(1) + ".json"), set()
+            if os.path.exists(brief):
+                used = {n["url"] for n in json.load(open(brief, encoding="utf-8"))["news"]}
+            return self.send(200, {"day": m.group(1), "items": [{k: v for k, v in i.items() if k != "text"} | {"used": i["url"] in used} for i in items]})
         if path == "/api/prompt":
             return self.send(200, {"text": github("SYSTEM.md") or "The prompt could not be loaded from GitHub just now."})
         return self.send(404, {"error": "not found"})
