@@ -16,7 +16,7 @@ import push  # noqa: E402
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-         ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml"}
+         ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2"}
 COOKIE, YEAR = "aotw", 365 * 86400
 
 
@@ -88,7 +88,7 @@ class Handler(BaseHTTPRequestHandler):
             file = os.path.normpath(os.path.join(STATIC, name))
             if not file.startswith(STATIC) or not os.path.isfile(file):
                 return self.send(404, b"not found", "text/plain")
-            cache = "no-cache" if name in ("index.html", "sw.js", "app.js", "manifest.webmanifest") else "max-age=86400"
+            cache = "no-cache" if name in ("index.html", "sw.js", "app.js", "dust.js", "manifest.webmanifest") else "max-age=86400"
             with open(file, "rb") as f:
                 return self.send(200, f.read(), TYPES.get(os.path.splitext(file)[1], "application/octet-stream"),
                                  [("Cache-Control", cache)])

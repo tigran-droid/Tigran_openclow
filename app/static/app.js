@@ -2,6 +2,7 @@
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const safe = (u) => /^https?:\/\//.test(u || "");
+const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let days = [];
 
 async function api(path, opts) {
@@ -20,47 +21,75 @@ function nice(day, long) {
   return d.toLocaleDateString("en-GB", long ? {weekday: "long", day: "numeric", month: "long", timeZone: "UTC"} : {weekday: "short", day: "numeric", month: "short", timeZone: "UTC"});
 }
 
-function drawDays(current) {
-  const nav = $("days");
-  nav.replaceChildren(...days.map((d) => {
-    const b = el("button", "day");
-    b.append(el("b", null, nice(d.day)), el("span", null, d.headline || "Brief"));
+// Left side: every day, and under the open day its stories.
+function drawDays(current, stories) {
+  const nav = $("days"), out = [];
+  for (const d of days) {
+    const b = el("button", "day", nice(d.day, true));
     b.setAttribute("aria-current", String(d.day === current));
-    b.onclick = () => { location.hash = d.day; };
-    return b;
-  }));
-  if (!days.length) nav.append(el("p", "empty", "The first brief appears here after the next morning run."));
+    b.onclick = () => go(d.day);
+    out.push(b);
+    if (d.day === current && stories && stories.length) {
+      const ul = el("ul", "toc");
+      stories.forEach((n, i) => {
+        const li = el("li"), t = el("button", null, n.title);
+        t.onclick = () => { $("app").classList.add("reading"); $("story-" + i).scrollIntoView({behavior: calm ? "auto" : "smooth"}); };
+        li.append(t); ul.append(li);
+      });
+      out.push(ul);
+    }
+  }
+  if (!days.length) out.push(el("p", "empty", "The first brief appears here after the next morning run."));
+  nav.replaceChildren(...out);
 }
+
+// Clicking the day that is already open changes no hash, so open it directly.
+function go(day) { if (location.hash.slice(1) === day) openDay(day); else location.hash = day; }
 
 async function openDay(day) {
   const page = $("page");
-  drawDays(day);
-  if (!day) { page.replaceChildren(el("p", "empty", "No brief yet.")); return; }
-  const d = await api("/api/day/" + day);
-  const back = el("button", "back", "← All days"); back.onclick = () => { $("app").classList.remove("reading"); };
-  const title = el("h2", "title"); title.append(document.createTextNode("Good morning, "), el("span", null, "Chris"), document.createTextNode("."));
-  const parts = [back, el("div", "date", `${nice(d.day, true)} · sent ${(d.sent_at || "").slice(11)}`), title];
+  if (!day) { drawDays(); page.replaceChildren(el("p", "empty", "No brief yet.")); return; }
+  const d = await api("/api/day/" + day), news = d.news || [];
+  drawDays(day, news);
+  const back = el("button", "back", "← All days"); back.onclick = () => $("app").classList.remove("reading");
+
+  const hero = el("section", "hero"), h = el("h1"), canvas = el("canvas");
+  canvas.setAttribute("aria-hidden", "true");
+  h.append(el("span", "a", "Good morning, "), el("span", "b", "Chris"), el("span", "c", day === days[0].day ? "here is your news." : "here is what happened."));
+  hero.append(canvas, h);
+  const parts = [back, hero, el("p", "when", nice(d.day, true) + ", sent at " + (d.sent_at || "").slice(11))];
   if (d.briefing) parts.push(el("p", "briefing", d.briefing));
-  parts.push(el("div", "label", "Today's news"));
-  for (const n of d.news || []) {
-    const s = el("article", "story");
-    s.append(el("h3", null, n.title), el("p", null, n.summary));
-    if (safe(n.url)) { const a = el("a", null, new URL(n.url).hostname.replace(/^www\./, "") + " →"); a.href = n.url; a.target = "_blank"; a.rel = "noopener"; s.append(a); }
+
+  parts.push(el("h2", null, "The news"));
+  news.forEach((n, i) => {
+    const s = el("article", "story"), body = el("div");
+    s.id = "story-" + i;
+    body.append(el("p", null, n.summary));
+    if (safe(n.url)) {
+      const a = el("a", "link"); a.href = n.url; a.target = "_blank"; a.rel = "noopener";
+      a.append(el("b", null, "Open the source on " + new URL(n.url).hostname.replace(/^www\./, "")), el("i", null, "→"));
+      body.append(a);
+    }
+    s.append(el("h3", null, n.title), body);
     parts.push(s);
-  }
+  });
+
+  const drafts = el("section");
   const more = (name, texts) => {
     texts = texts.filter(Boolean);
     if (!texts.length) return;
     const det = el("details", "more"); det.append(el("summary", null, name), ...texts.map((t) => el("pre", null, t)));
-    parts.push(det);
+    drafts.append(det);
   };
-  if ((d.posts || []).length || d.article || d.ideas) parts.push(el("div", "label", "Content for you"));
   more("LinkedIn posts", d.posts || []);
   more("Article", [d.article]);
   more("Blog ideas", [d.ideas]);
+  if (drafts.childElementCount) parts.push(el("h2", null, "Written for you"), drafts);
+
   page.replaceChildren(...parts);
   $("app").classList.add("reading");
   document.querySelector(".main").scrollTop = 0;
+  dust(canvas);
 }
 
 function panel(title, nodes) {
@@ -77,7 +106,7 @@ $("sourcesBtn").onclick = async () => {
   const box = el("div", "src");
   for (const s of list) {
     const h = el("h4", null, s.name);
-    if (s.paused) h.append(el("span", "paused", "paused, no X provider yet"));
+    if (s.paused) h.append(el("span", null, "Paused until there is a new X provider"));
     box.append(h);
     for (const link of s.links) {
       if (!safe(link)) continue;
@@ -98,10 +127,10 @@ $("promptBtn").onclick = async () => {
 const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
 async function notifyState() {
   const btn = $("notifyBtn");
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) { btn.textContent = "Notifications not supported here"; btn.disabled = true; return; }
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) { btn.textContent = "Notifications not supported here"; btn.disabled = true; btn.classList.add("on"); return; }
   const reg = await navigator.serviceWorker.ready;
   const sub = await reg.pushManager.getSubscription();
-  btn.textContent = sub && Notification.permission === "granted" ? "Notifications on ✓" : "Turn on notifications";
+  btn.textContent = sub && Notification.permission === "granted" ? "Notifications on" : "Turn on notifications";
   btn.classList.toggle("on", !!sub);
 }
 $("notifyBtn").onclick = async () => {
@@ -121,11 +150,12 @@ async function start() {
   try { days = await api("/api/days"); } catch (e) { return; }
   show("app");
   const want = location.hash.slice(1);
-  openDay(days.some((d) => d.day === want) ? want : (days[0] || {}).day);
+  await openDay(days.some((d) => d.day === want) ? want : (days[0] || {}).day);
   if (!want && window.matchMedia("(max-width:760px)").matches) $("app").classList.remove("reading");
   notifyState();
 }
-window.addEventListener("hashchange", () => openDay(location.hash.slice(1)));
+window.addEventListener("hashchange", () => { const d = location.hash.slice(1); if (days.some((x) => x.day === d)) openDay(d); });
+window.addEventListener("keydown", (e) => { if (e.key === "Escape") $("panel").classList.add("hide"); });
 $("loginForm").onsubmit = async (e) => {
   e.preventDefault();
   $("loginErr").textContent = "";

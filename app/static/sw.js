@@ -1,7 +1,7 @@
 // Service worker: makes the page installable, keeps its shell for offline
 // opening, and shows the morning notification. News itself is never cached.
-const SHELL = "aotw-shell-v1";
-const FILES = ["/", "/app.js", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
+const SHELL = "aotw-shell-v2";
+const FILES = ["/", "/app.js", "/dust.js", "/logo.png", "/inter-normal.woff2", "/instrument-serif-normal.woff2", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"];
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", (e) => {

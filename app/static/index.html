@@ -3,113 +3,153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#15130f">
+<meta name="theme-color" content="#000000">
 <meta name="robots" content="noindex,nofollow">
 <title>AotW News</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="preload" href="/instrument-serif-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--bg:#e6dccb;--paper:#f0e9da;--ink:#15130f;--soft:#6d675c;--line:#cfc4b0;--red:#ee3d0f;
-  --sans:"Helvetica Neue",Helvetica,Arial,system-ui,sans-serif;--mono:"Courier New",Courier,monospace}
+/* The look of aheadofthewave.ai: black, warm white, Instrument Serif for what
+   is said, Inter for what is read, and the dust from its opening scene. */
+@font-face{font-family:"Instrument Serif";font-weight:400;font-display:swap;src:url(/instrument-serif-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:300 700;font-display:swap;src:url(/inter-normal.woff2) format("woff2")}
+:root{color-scheme:dark;--black:#000;--warm:#eceae4;--read:#eceae4d6;--soft:#eceae4a6;--line:#eceae424;--lift:#eceae412;
+  --serif:"Instrument Serif",Georgia,serif;--sans:Inter,"Helvetica Neue",Arial,sans-serif}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 var(--sans)}
-button{font:inherit;color:inherit;cursor:pointer}
+html,body{margin:0;height:100%;background:var(--black);color:var(--warm);font:400 16px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
 a{color:inherit}
+h1,h2,h3,p{margin:0}
+:focus-visible{outline:2px solid var(--warm);outline-offset:4px;border-radius:4px}
+::selection{background:#c9bfff;color:#000}
+*{scrollbar-width:thin;scrollbar-color:#eceae433 transparent}
 .hide{display:none!important}
+.pill{background:#fff;color:#000;border-radius:99px;padding:0 20px;min-height:44px;font-weight:500;font-size:15px;white-space:nowrap;transition:background .2s}
+.pill:hover{background:var(--warm)}
+.pill.on{background:transparent;color:var(--warm);box-shadow:inset 0 0 0 1px var(--line)}
 
-/* login */
+/* login (only shown if a password is set) */
 #login{min-height:100%;display:grid;place-items:center;padding:24px}
-#login form{background:var(--paper);border-top:6px solid var(--red);padding:32px;width:100%;max-width:380px}
-#login h1{margin:0 0 6px;font-size:30px;letter-spacing:-.5px}
-#login p{margin:0 0 20px;color:var(--soft)}
-#login input{width:100%;font:inherit;padding:12px 14px;border:1px solid var(--line);background:#fff;border-radius:8px}
-#login button{margin-top:14px;width:100%;padding:13px;border:0;border-radius:99px;background:var(--ink);color:#fff;font-weight:700}
-#login .err{color:var(--red);margin-top:10px;min-height:1.5em}
+#login form{width:100%;max-width:360px}
+#login img{width:150px;display:block;margin-bottom:36px}
+#login p{font:400 28px/1.15 var(--serif);margin-bottom:22px}
+#login input{width:100%;font:inherit;color:inherit;padding:12px 0;background:none;border:0;border-bottom:1px solid var(--soft);border-radius:0}
+#login .pill{margin-top:22px}
+#login .err{margin-top:14px;min-height:1.6em;color:#fabadb}
 
-/* app */
-#app{display:grid;grid-template-columns:320px 1fr;height:100%}
-.side{background:var(--ink);color:#f0e9da;display:flex;flex-direction:column;min-height:0}
-.brand{padding:22px 22px 16px;font:bold 14px/1 var(--sans);letter-spacing:1.5px}
-.brand span{color:var(--red)}
-.days{flex:1;overflow:auto;padding:0 10px}
-.day{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:12px;margin-bottom:4px;color:inherit}
-.day:hover{background:#2a2620}
-.day[aria-current="true"]{background:#f0e9da;color:var(--ink)}
-.day b{display:block;font:12px/1.4 var(--mono);text-transform:uppercase;letter-spacing:1px;opacity:.75}
-.day span{display:block;font-weight:600;line-height:1.35;margin-top:3px}
-.tools{display:flex;flex-direction:column;gap:6px;padding:14px 16px 20px;border-top:1px solid #2a2620}
-.tool{background:none;border:1px solid #3a352c;border-radius:99px;padding:10px 16px;text-align:left;color:#f0e9da}
-.tool:hover{border-color:#f0e9da}
-.tool.on{border-color:var(--red)}
+/* frame */
+#app{height:100%;display:grid;grid-template:auto 1fr/320px 1fr;grid-template-areas:"top top" "side main"}
+.top{grid-area:top;display:flex;align-items:center;gap:32px;padding:16px 32px}
+.top img{width:132px;height:auto;display:block}
+.top nav{display:flex;gap:32px;margin:0 auto}
+.top nav button{min-height:44px;font-size:16px;font-weight:500}
+.top nav button:hover{color:#fff;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:1px}
 
-.main{overflow:auto;min-height:0}
-.page{max-width:760px;margin:0 auto;padding:36px 28px 80px}
-.back{display:none;background:none;border:0;padding:0 0 16px;color:var(--soft)}
-.date{font:12px/1 var(--mono);text-transform:uppercase;letter-spacing:1px;color:var(--soft)}
-h2.title{font-size:38px;line-height:1.05;letter-spacing:-1px;margin:12px 0 18px}
-h2.title span{color:var(--red)}
-.briefing{font-size:18px;line-height:1.55;margin:0 0 30px}
-.label{font:bold 12px/1 var(--mono);text-transform:uppercase;letter-spacing:1px;color:var(--soft);margin:30px 0 12px}
-.story{background:var(--paper);border-left:4px solid var(--red);padding:18px 20px;margin-bottom:12px;border-radius:0 10px 10px 0}
-.story h3{margin:0 0 6px;font-size:18px;line-height:1.3}
-.story p{margin:0;color:#3b372f}
-.story a{display:inline-block;margin-top:10px;font:13px/1.3 var(--mono);color:var(--soft);overflow-wrap:anywhere}
-.more{background:var(--paper);border-radius:10px;margin-bottom:10px}
-.more summary{padding:14px 18px;font-weight:700;cursor:pointer}
-.more pre{white-space:pre-wrap;font:15px/1.6 var(--sans);margin:0;padding:0 18px 18px}
-.more pre+pre{border-top:1px solid var(--line);padding-top:16px}
+.side{grid-area:side;min-height:0;overflow:auto;padding:28px 20px 40px 32px}
+.day{display:block;width:100%;text-align:left;padding:10px 0;color:var(--soft);font:400 24px/1.2 var(--serif);transition:color .2s}
+.day:hover,.day[aria-current="true"]{color:var(--warm)}
+.toc{margin:2px 0 22px;padding:0;list-style:none}
+.toc button{display:block;width:100%;text-align:left;padding:9px 0;font-size:14px;line-height:1.45;color:var(--soft);transition:color .2s}
+.toc button:hover{color:#fff}
+
+.main{grid-area:main;min-height:0;overflow:auto;position:relative}
+.back{display:none;min-height:44px;color:var(--soft);position:relative;z-index:1}
+.page{max-width:900px;margin:0 auto;padding:0 40px 120px}
+
+/* opening: the site's small / HUGE / small headline over the dust */
+.hero{position:relative;height:min(600px,calc(100vh - 150px));min-height:460px}
+.hero canvas{position:absolute;inset:0 -40px;width:calc(100% + 80px);height:100%;display:block;
+  -webkit-mask-image:linear-gradient(transparent 46%,#000 72%);mask-image:linear-gradient(transparent 46%,#000 72%)}
+.hero h1{position:relative;font:400 20px/1 var(--serif);width:fit-content;margin:0 auto;padding-top:8px;pointer-events:none}
+.hero h1 span{display:block;letter-spacing:-.015em}
+.hero .a{font-size:clamp(30px,4vw,54px)}
+.hero .b{font-size:clamp(120px,19vw,262px);line-height:.86;letter-spacing:-.035em;text-transform:uppercase;margin:.03em 0 .05em -.03em}
+.hero .c{font-size:clamp(30px,4vw,54px);text-align:right}
+.when{color:var(--soft);font-size:14px;margin-bottom:14px}
+.briefing{font:400 clamp(22px,2.1vw,27px)/1.36 var(--serif);max-width:34em;text-wrap:pretty}
+
+h2{font:400 clamp(34px,4.35vw,60px)/1.04 var(--serif);letter-spacing:-.015em;margin:96px 0 12px}
+.story{padding:34px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:10px 40px;scroll-margin-top:12px}
+.story h3{font:400 clamp(25px,2.4vw,31px)/1.12 var(--serif);letter-spacing:-.01em;text-wrap:balance}
+.story p{color:var(--read);max-width:62ch}
+.link{display:inline-flex;gap:10px;align-items:center;min-height:44px;margin-top:8px;font:400 19px/1.2 var(--serif);text-decoration:none}
+.link b{font-weight:400;border-bottom:1px solid var(--soft);padding-bottom:3px;overflow-wrap:anywhere}
+.link i{font:400 16px/1 var(--sans);transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+.link:hover i{transform:translateX(5px)}
+
+.more{border-top:1px solid var(--line)}
+.more:last-child{border-bottom:1px solid var(--line)}
+.more summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:20px 0;font:400 clamp(25px,2.4vw,31px)/1.12 var(--serif)}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"+";font:300 26px/1 var(--sans);color:var(--soft)}
+.more[open] summary::after{content:"\2212"}
+.more pre{white-space:pre-wrap;overflow-wrap:anywhere;font:400 16px/1.65 var(--sans);color:var(--read);margin:0;padding:8px 0 34px;max-width:66ch}
+.more pre+pre{border-top:1px solid var(--line);padding-top:34px}
 .empty{color:var(--soft);padding:40px 0}
 
-/* panels: sources and prompt */
-.panel{position:fixed;inset:0;background:rgba(21,19,15,.45);display:flex;justify-content:flex-end;z-index:10}
-.sheet{background:var(--paper);width:100%;max-width:560px;height:100%;overflow:auto;padding:26px 26px 60px}
-.sheet header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
-.sheet h2{margin:0;font-size:24px}
-.close{background:var(--ink);color:#fff;border:0;border-radius:99px;padding:8px 16px}
-.src h4{margin:20px 0 8px;font:bold 12px/1 var(--mono);text-transform:uppercase;letter-spacing:1px;color:var(--soft)}
-.src a{display:block;padding:10px 12px;background:#fff;border-radius:8px;margin-bottom:6px;text-decoration:none;overflow-wrap:anywhere}
-.src a:hover{outline:1px solid var(--ink)}
-.paused{color:var(--red);font:12px var(--mono);margin-left:6px;text-transform:none;letter-spacing:0}
-.prompt{white-space:pre-wrap;font:13px/1.6 var(--mono);margin:0}
+/* sheets: sources and prompt */
+.panel{position:fixed;inset:0;background:#000000b3;display:flex;justify-content:flex-end;z-index:10}
+.sheet{background:#0b0b0c;border-left:1px solid var(--line);width:100%;max-width:580px;height:100%;overflow:auto;padding:24px 36px 80px}
+.sheet header{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-bottom:20px}
+.sheet h2{margin:0}
+.src h4{margin:36px 0 6px;font:400 24px/1.2 var(--serif)}
+.src h4 span{display:block;font:400 14px/1.5 var(--sans);color:#fabadb}
+.src a{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;border-top:1px solid var(--line);color:var(--read);text-decoration:none;overflow-wrap:anywhere}
+.src a::after{content:"\2197";color:var(--soft)}
+.src a:hover{color:#fff}
+.prompt{white-space:pre-wrap;overflow-wrap:anywhere;font:400 14px/1.65 var(--sans);color:var(--read);margin:0}
 
+@media (max-width:1000px){.story{grid-template-columns:1fr}}
 @media (max-width:760px){
-  #app{grid-template-columns:1fr}
-  #app.reading .side{display:none}
-  #app:not(.reading) .main{display:none}
+  #app{grid-template:auto 1fr/1fr;grid-template-areas:"top" "main"}
+  .side{grid-area:main;padding:18px 20px 40px}
+  #app.reading .side,#app:not(.reading) .main{display:none}
+  .top{flex-wrap:wrap;gap:0 16px;padding:12px 20px 0;justify-content:space-between}
+  .top img{width:104px}
+  .top nav{order:3;width:100%;margin:6px 0 0;gap:26px;border-bottom:1px solid var(--line)}
+  .day{font-size:32px}
+  .toc button{font-size:16px;padding:12px 0;border-top:1px solid var(--line);color:var(--read)}
   .back{display:block}
-  .page{padding:22px 18px 60px}
-  h2.title{font-size:30px}
+  .page{padding:0 20px 80px}
+  .hero{height:430px;min-height:0}
+  .hero canvas{inset:0 -20px;width:calc(100% + 40px)}
+  .hero .b{font-size:37vw}
+  h2{margin-top:68px}
+  .story{padding:26px 0}
+  .sheet{border:0;padding:16px 20px 60px}
 }
 </style>
 </head>
 <body>
 <div id="login" class="hide">
   <form id="loginForm">
-    <h1>AotW News</h1>
+    <img src="/logo.png" alt="Ahead of the Wave" width="420" height="180">
     <p>Your AI news, every morning.</p>
     <input id="pw" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password" required>
-    <button type="submit">Open</button>
+    <button class="pill" type="submit">Open</button>
     <div class="err" id="loginErr" role="alert"></div>
   </form>
 </div>
 
 <div id="app" class="hide">
-  <aside class="side">
-    <div class="brand">AOTW NEWS <span>&#9679;</span></div>
-    <nav class="days" id="days" aria-label="Briefs by day"></nav>
-    <div class="tools">
-      <button class="tool" id="sourcesBtn">Sources</button>
-      <button class="tool" id="promptBtn">Prompt</button>
-      <button class="tool" id="notifyBtn">Turn on notifications</button>
-    </div>
-  </aside>
+  <header class="top">
+    <img src="/logo.png" alt="Ahead of the Wave" width="420" height="180">
+    <nav aria-label="About this agent">
+      <button id="sourcesBtn">Sources</button>
+      <button id="promptBtn">Prompt</button>
+    </nav>
+    <button class="pill" id="notifyBtn">Turn on notifications</button>
+  </header>
+  <nav class="side" id="days" aria-label="News by day"></nav>
   <main class="main"><div class="page" id="page"></div></main>
 </div>
 
-<div class="panel hide" id="panel" role="dialog" aria-modal="true">
-  <div class="sheet"><header><h2 id="panelTitle"></h2><button class="close" id="panelClose">Close</button></header><div id="panelBody"></div></div>
+<div class="panel hide" id="panel" role="dialog" aria-modal="true" aria-labelledby="panelTitle">
+  <div class="sheet"><header><h2 id="panelTitle"></h2><button class="pill" id="panelClose">Close</button></header><div id="panelBody"></div></div>
 </div>
+<script src="/dust.js"></script>
 <script src="/app.js"></script>
 </body>
 </html>
