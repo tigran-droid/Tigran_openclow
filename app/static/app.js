@@ -40,6 +40,8 @@ function drawDays(current, stories) {
     }
   }
   if (!days.length) out.push(el("p", "empty", "The first brief appears here after the next morning run."));
+  const help = el("button", "help", "How it works: watch the video"); help.onclick = openIntro;
+  out.push(help);
   nav.replaceChildren(...out);
 }
 
@@ -345,10 +347,33 @@ $("notifyBtn").onclick = async () => {
   finally { delete btn.dataset.busy; }
 };
 
+// ---- the welcome video: shown on the first visit, and again from the list of days
+function openIntro() {
+  const v = $("introVideo"), tall = matchMedia("(max-width:760px) and (orientation:portrait)").matches, name = tall ? "/intro-phone" : "/intro";
+  if (!v.src.endsWith(name + ".mp4")) {
+    v.poster = name + ".jpg"; v.src = name + ".mp4";
+    const t = el("track"); t.kind = "captions"; t.srclang = "en"; t.label = "English"; t.src = "/intro.vtt"; v.replaceChildren(t);
+  }
+  v.controls = false; $("introPlay").classList.remove("hide"); $("introGo").classList.remove("ready");
+  $("app").inert = true; $("intro").classList.remove("hide"); $("introPlay").focus();
+}
+$("introPlay").onclick = () => { const v = $("introVideo"); $("introPlay").classList.add("hide"); v.controls = true; v.currentTime = 0; v.play().catch(() => {}); };
+$("introVideo").onended = () => $("introGo").classList.add("ready");
+$("introGo").onclick = () => {
+  try { localStorage.setItem("intro", "seen"); } catch (_) {}
+  $("introVideo").pause(); $("intro").classList.add("hide"); $("app").inert = false;
+};
+function firstVisit() {
+  // The installed app opens straight on the news: whoever installed it has seen the video.
+  if (matchMedia("(display-mode: standalone)").matches || navigator.standalone) return false;
+  try { return localStorage.getItem("intro") !== "seen"; } catch (_) { return false; }
+}
+
 // ---- start
 async function start() {
   try { days = await api("/api/days"); } catch (e) { return; }
   show("app");
+  if (firstVisit()) openIntro();
   const want = location.hash.slice(1);
   await route(want);
   if (!want && window.matchMedia("(max-width:760px)").matches) $("app").classList.remove("reading");

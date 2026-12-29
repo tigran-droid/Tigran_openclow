@@ -17,7 +17,7 @@ from rawdata import DATA  # noqa: E402
 
 STATIC = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
 TYPES = {".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8",
-         ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2"}
+         ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".mp4": "video/mp4", ".jpg": "image/jpeg", ".vtt": "text/vtt; charset=utf-8"}
 COOKIE, YEAR = "aotw", 365 * 86400
 SHOWN = 10
 
@@ -48,6 +48,38 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def send_part(self, file):
+        """A video, or the piece of it the player asks for (iPhones insist on pieces)."""
+        size = os.path.getsize(file)
+        m = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", ""))
+        start, end = 0, size - 1
+        if m and (m.group(1) or m.group(2)):
+            if m.group(1):
+                start, end = int(m.group(1)), min(int(m.group(2) or end), end)
+            else:
+                start = max(0, size - int(m.group(2)))
+            if start > end:
+                return self.send(416, b"", "video/mp4", [("Content-Range", f"bytes */{size}")])
+            self.send_response(206)
+            self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+        else:
+            self.send_response(200)
+        for k, v in (("Content-Type", "video/mp4"), ("Content-Length", str(end - start + 1)), ("Accept-Ranges", "bytes"), ("Cache-Control", "max-age=86400"), ("X-Robots-Tag", "noindex, nofollow")):
+            self.send_header(k, v)
+        self.end_headers()
+        left = end - start + 1
+        try:
+            with open(file, "rb") as f:
+                f.seek(start)
+                while left > 0:
+                    piece = f.read(min(262144, left))
+                    if not piece:
+                        break
+                    self.wfile.write(piece)
+                    left -= len(piece)
+        except (BrokenPipeError, ConnectionResetError):
+            self.close_connection = True  # the viewer closed or jumped ahead
+
     def session(self):
         if not load("password.json", None):
             return True  # no password set (Tigran's choice, 28 Dec 2026): the app is open to anyone with the link
@@ -68,6 +100,8 @@ class Handler(BaseHTTPRequestHandler):
             file = os.path.normpath(os.path.join(STATIC, name))
             if not file.startswith(STATIC) or not os.path.isfile(file):
                 return self.send(404, b"not found", "text/plain")
+            if name.endswith(".mp4"):
+                return self.send_part(file)
             cache = "no-cache" if name in ("index.html", "sw.js", "app.js", "dust.js", "manifest.webmanifest") else "max-age=86400"
             with open(file, "rb") as f:
                 return self.send(200, f.read(), TYPES.get(os.path.splitext(file)[1], "application/octet-stream"),
