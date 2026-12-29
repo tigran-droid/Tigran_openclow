@@ -253,7 +253,12 @@ $("promptBtn").onclick = async () => {
 const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
 async function notifyState() {
   const btn = $("notifyBtn");
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) { btn.textContent = "Notifications not supported here"; btn.disabled = true; btn.classList.add("on"); return; }
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) { 
+    // An iPhone allows notifications only once the page is on the Home Screen.
+    const iphone = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+    btn.textContent = iphone ? "Add to Home Screen first" : "Notifications not supported here";
+    btn.disabled = true; btn.classList.add("on"); return;
+  }
   const reg = await navigator.serviceWorker.ready;
   const sub = await reg.pushManager.getSubscription();
   btn.textContent = sub && Notification.permission === "granted" ? "Notifications on" : "Turn on notifications";
