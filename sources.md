@@ -47,6 +47,8 @@ one or two sources the content ends up being about a single article.
 - https://www.anthropic.com/news
 - https://openai.com/news/
 - https://www.ben-evans.com/benedictevans
+- https://karpathy.bearblog.dev/blog/
+- https://bsky.app/profile/emollick.bsky.social
 
 
 ---

@@ -168,7 +168,7 @@ async function openData(want) {
   const parts = [back, el("h1", "big", "Data"),
     el("p", "briefing", `Everything the agent collected on ${nice(day, true)}, exactly as it came in, before any summary: ${num(d.items.length)} items and ${num(words)} words.`)];
   if (used) parts.push(el("p", "when", `${used} of them became news stories that day.`));
-  for (const kind of ["Article", "YouTube video", "X post"]) {
+  for (const kind of ["Article", "YouTube video", "Bluesky post", "X post"]) {
     const group = d.items.map((x, i) => [x, i]).filter(([x]) => x.kind === kind);
     if (!group.length) continue;
     parts.push(el("h2", null, kind + "s"));

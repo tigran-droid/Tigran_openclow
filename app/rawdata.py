@@ -39,10 +39,11 @@ def parse(md):
         if url in seen:
             continue
         seen.add(url)
-        kind = "YouTube video" if re.search(r"youtu\.?be", url) else "X post" if re.search(r"//(?:www\.)?(?:x|twitter)\.com", url) else "Article"
+        kind = "YouTube video" if re.search(r"youtu\.?be", url) else "X post" if re.search(r"//(?:www\.)?(?:x|twitter)\.com", url) else "Bluesky post" if "//bsky.app/" in url else "Article"
         missing = text.startswith("[NO TRANSCRIPT") or not text
-        if kind == "X post":
-            who = re.search(r"\.com/([^/]+)", url).group(1)
+        if kind.endswith(" post"):
+            who = re.search(r"\.com/([^/]+)|/profile/([^/.]+)", url)
+            who = who.group(1) or who.group(2)
             first = " ".join(text.split())
             title = f"@{who}: " + (first[:110] + "…" if len(first) > 110 else first)
         items.append({"title": title, "url": url, "kind": kind, "published": published[:25],

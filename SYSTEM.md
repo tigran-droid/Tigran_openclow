@@ -146,10 +146,10 @@ For every link in sections 1 and 3 of sources.md:
 
 ### 3. Collect new material
 
-**Section 1 — Blogs & news:**
-Fetch each discovered feed. Take ONLY items published in the last 24 hours,
-whose URL is not already in state/processed.md. Get the full article text, not
-just the summary line. Ignore anything older.
+**Section 1 — Blogs & news — RUN THE COLLECTOR SCRIPT (do not do this by hand):**
+Run `python3 /root/collect_blogs.py` every run and use its ENTIRE output: every
+new article with its full text, and new Bluesky posts. The script already decides
+what is new, so do not drop its items for age.
 
 **Section 2 — YouTube channels — RUN THE COLLECTOR SCRIPT (do not do this by hand):**
 
@@ -274,7 +274,7 @@ But if section 4 has ANY link in it, that counts as real material — always
 process it and deliver full content, even if sections 1-3 found nothing.
 Never invent material to fill the gap.
 
-**A failed collector is not a quiet day.** Both collectors print a line starting
+**A failed collector is not a quiet day.** All collectors print a line starting
 `<!-- COLLECTION FAILURE:` when an API refused them — out of credit, wrong key,
 rate limited. When you see that line, the pipeline is broken, not the news.
 Say so plainly in your reply and name what failed. Never report it as "nothing

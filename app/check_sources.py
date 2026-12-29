@@ -16,7 +16,7 @@ UA = {"User-Agent": "Mozilla/5.0 (content-agent collector)"}
 NOW = datetime.datetime.now(datetime.timezone.utc)
 QUIET_AFTER = 14  # days without anything new
 SECTIONS = {"1": "Blogs and news", "2": "YouTube channels", "3": "Podcasts", "5": "X accounts"}
-HOW = {"1": "The agent reads each new article, or its short introduction when it does not open the full page.",
+HOW = {"1": "The agent reads the full text of each new article.",
        "2": "The agent reads the full transcript of each new video.",
        "3": "The agent reads the transcript, or the show notes if there is none.",
        "5": "The agent reads each new post, without reposts and one-liners."}
@@ -24,6 +24,7 @@ HOW = {"1": "The agent reads each new article, or its short introduction when it
 KNOWN = {"oneusefulthing.org": ("One Useful Thing", None),
          "technologyreview.com": ("MIT Technology Review", "The AI coverage of MIT's technology magazine."),
          "anthropic.com": ("Anthropic", "News from the company that makes Claude."),
+         "karpathy.bearblog.dev": ("Andrej Karpathy's blog", "AI researcher, founding member of OpenAI, formerly head of AI at Tesla."),
          "openai.com": ("OpenAI", "News from the company that makes ChatGPT."),
          "ben-evans.com": ("Benedict Evans", "Essays on technology and what it changes, by an independent analyst."),
          "x:karpathy": ("Andrej Karpathy", "AI researcher, founding member of OpenAI, formerly head of AI at Tesla."),
@@ -46,6 +47,16 @@ def meta(page, name):
     m = (re.search(rf'<meta[^>]+(?:name|property)="{name}"[^>]+content="([^"]*)"', page)
          or re.search(rf'<meta[^>]+content="([^"]*)"[^>]+(?:name|property)="{name}"', page))
     return html.unescape(m.group(1)).strip() if m else ""
+
+
+def bluesky(link):
+    """(profile, posts) from Bluesky's free public API."""
+    import json
+    api, who = "https://public.api.bsky.app/xrpc/app.bsky.", link.rstrip("/").split("/")[-1]
+    feed = json.loads(get(f"{api}feed.getAuthorFeed?filter=posts_and_author_threads&limit=100&actor={who}"))["feed"]
+    posts = [(when(r["post"]["record"]["createdAt"]), " ".join(r["post"]["record"].get("text", "").split())[:140],
+              f"https://bsky.app/profile/{who}/post/{r['post']['uri'].split('/')[-1]}") for r in feed if "reason" not in r]
+    return json.loads(get(f"{api}actor.getProfile?actor={who}")), sorted((p for p in posts if p[1]), reverse=True)
 
 
 def when(text):
@@ -107,7 +118,10 @@ def check(section, link, feeds):
     row["name"], row["about"] = KNOWN.get(host, (host, ""))
     row["about"] = row["about"] or ""
     try:
-        if section == "2":
+        if host == "bsky.app":
+            who, items = bluesky(link)
+            row |= {"name": f"{who.get('displayName') or who['handle']} on Bluesky", "about": who.get("description", ""), "how": "The agent reads each new post, without reposts and one-liners."}
+        elif section == "2":
             page = get(link.rstrip("/") + "/videos")
             row["name"] = meta(page, "og:title") or "@" + link.rstrip("/").split("@")[-1]
             row["about"] = meta(page, "og:description")

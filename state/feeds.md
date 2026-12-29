@@ -13,3 +13,4 @@ does not have to search again tomorrow.
 - https://www.youtube.com/@futurepedia_io => https://www.youtube.com/feeds/videos.xml?channel_id=UC_RovKmk0OCbuZjA8f08opw
 - https://www.youtube.com/@nateherk => https://www.youtube.com/feeds/videos.xml?channel_id=UC2ojq-nuP8ceeHqiroeKhBA
 - https://www.youtube.com/@AIDailyBrief => https://www.youtube.com/feeds/videos.xml?channel_id=UCKelCK4ZaO6HeEI1KQjqzWA
+- https://karpathy.bearblog.dev/blog/ => https://karpathy.bearblog.dev/feed/
