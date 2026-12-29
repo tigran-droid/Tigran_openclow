@@ -132,6 +132,10 @@ class Handler(BaseHTTPRequestHandler):
             subs = [s for s in load("subscriptions.json", []) if s.get("endpoint") != sub["endpoint"]]
             save("subscriptions.json", subs + [{"endpoint": sub["endpoint"], "keys": sub.get("keys", {})}])
             return self.send(200, {"ok": True, "devices": len(subs) + 1})
+        if path == "/api/push/unsubscribe":
+            gone = str(self.body().get("endpoint", ""))
+            save("subscriptions.json", [s for s in load("subscriptions.json", []) if s.get("endpoint") != gone])
+            return self.send(200, {"ok": True})
         return self.send(404, {"error": "not found"})
 
 

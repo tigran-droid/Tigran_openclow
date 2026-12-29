@@ -251,33 +251,41 @@ $("promptBtn").onclick = async () => {
 
 // ---- notifications
 const b64 = (s) => { const p = "=".repeat((4 - (s.length % 4)) % 4); const r = atob((s + p).replace(/-/g, "+").replace(/_/g, "/")); return Uint8Array.from(r, (c) => c.charCodeAt(0)); };
+// One switch: press to turn on, press again to turn off, for this device only.
+function setSwitch(on, text) {
+  const b = $("notifyBtn");
+  b.replaceChildren(document.createTextNode(text || "Notifications"));
+  if (!text) b.append(el("span", "sw"));
+  b.setAttribute("aria-checked", String(!!on));
+}
 async function notifyState() {
   const btn = $("notifyBtn");
-  if (!("serviceWorker" in navigator) || !("PushManager" in window)) { 
+  if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
     // An iPhone allows notifications only once the page is on the Home Screen.
     const iphone = /iPhone|iPad/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-    btn.textContent = iphone ? "Add to Home Screen first" : "Notifications not supported here";
-    btn.disabled = true; btn.classList.add("on"); return;
+    setSwitch(false, iphone ? "Add to Home Screen first" : "Notifications not supported here");
+    btn.disabled = true; return;
   }
   const reg = await navigator.serviceWorker.ready;
-  const sub = await reg.pushManager.getSubscription();
-  btn.textContent = sub && Notification.permission === "granted" ? "Notifications on" : "Turn on notifications";
-  btn.classList.toggle("on", !!sub);
+  setSwitch((await reg.pushManager.getSubscription()) && Notification.permission === "granted");
 }
 $("notifyBtn").onclick = async () => {
-  const btn = $("notifyBtn");
+  const btn = $("notifyBtn"), on = btn.getAttribute("aria-checked") === "true";
+  const post = (path, body) => api(path, {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(body)});
+  btn.disabled = true;
   try {
-    if ((await Notification.requestPermission()) !== "granted") { btn.textContent = "Blocked in browser settings"; return; }
-    const reg = await navigator.serviceWorker.ready;
-    const was = await reg.pushManager.getSubscription();
-    const {key} = await api("/api/push/key");
-    const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64(key)}));
-    await api("/api/push/subscribe", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(sub)});
+    const asked = on ? null : await Notification.requestPermission();
+    const reg = await navigator.serviceWorker.ready, old = await reg.pushManager.getSubscription();
+    if (on) {
+      if (old) { await post("/api/push/unsubscribe", {endpoint: old.endpoint}); await old.unsubscribe(); }
+    } else {
+      if (asked !== "granted") { setSwitch(false, "Blocked in browser settings"); return; }
+      const {key} = await api("/api/push/key");
+      await post("/api/push/subscribe", old || await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64(key)}));
+    }
     await notifyState();
-    // Already on: a press shows a test on this device, so the button always answers.
-    await reg.showNotification(was ? "Notifications work here" : "Notifications are on", {body: "Your news will arrive like this every morning.", icon: "/icon-192.png", badge: "/icon-192.png", data: {url: "/"}, tag: "aotw-test-" + Date.now()});
-    btn.textContent = "Test sent, look for it"; setTimeout(notifyState, 5000);
-  } catch (e) { if (e.message !== "login") btn.textContent = "Could not turn on, try again"; }
+  } catch (e) { if (e.message !== "login") setSwitch(on, "Did not work, try again"); }
+  finally { btn.disabled = false; }
 };
 
 // ---- start
