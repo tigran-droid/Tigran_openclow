@@ -1,0 +1,9 @@
+[Unit]
+Description=Check the sources every four hours, away from the 08:00 run
+
+[Timer]
+OnCalendar=*-*-* 02/4:40
+Persistent=true
+
+[Install]
+WantedBy=timers.target

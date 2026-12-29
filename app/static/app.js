@@ -44,7 +44,12 @@ function drawDays(current, stories) {
 }
 
 // Clicking the day that is already open changes no hash, so open it directly.
-function go(day) { if (location.hash.slice(1) === day) openDay(day); else location.hash = day; }
+function go(to) { if (location.hash.slice(1) === to) route(to); else location.hash = to; }
+function route(to) {
+  $("sourcesBtn").setAttribute("aria-current", to === "sources" ? "page" : "false");
+  if (to === "sources") return openSources();
+  return openDay(days.some((d) => d.day === to) ? to : (days[0] || {}).day);
+}
 
 async function openDay(day) {
   const page = $("page");
@@ -100,22 +105,48 @@ function panel(title, nodes) {
 $("panelClose").onclick = () => $("panel").classList.add("hide");
 $("panel").onclick = (e) => { if (e.target === $("panel")) $("panel").classList.add("hide"); };
 
-$("sourcesBtn").onclick = async () => {
-  panel("Sources", [el("p", "empty", "Loading…")]);
-  const list = await api("/api/sources");
-  const box = el("div", "src");
-  for (const s of list) {
-    const h = el("h4", null, s.name);
-    if (s.paused) h.append(el("span", null, "Paused until there is a new X provider"));
-    box.append(h);
-    for (const link of s.links) {
-      if (!safe(link)) continue;
-      const a = el("a", null, link.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")); a.href = link; a.target = "_blank"; a.rel = "noopener";
-      box.append(a);
-    }
+// ---- the Sources page (#sources)
+function ago(day) {
+  const n = Math.round((Date.parse(new Date().toISOString().slice(0, 10)) - Date.parse(day)) / 864e5);
+  return n <= 0 ? "today" : n === 1 ? "yesterday" : n < 14 ? n + " days ago" : nice(day);
+}
+async function openSources() {
+  const d = await api("/api/sources"), all = d.sources || [];
+  drawDays();
+  const back = el("button", "back", "← All days"); back.onclick = () => $("app").classList.remove("reading");
+  const ok = all.filter((s) => s.status === "Active").length;
+  const parts = [back, el("h1", "big", "Sources")];
+  if (!all.length) parts.push(el("p", "briefing", "The first check has not finished yet. Look again in a few minutes."));
+  else {
+    parts.push(el("p", "briefing", `Every morning the agent reads these ${all.length} places before it writes. ${ok} of them published something in the last two weeks.`));
+    parts.push(el("p", "when", "Last checked " + new Date(d.checked_at).toLocaleString("en-GB", {weekday: "long", hour: "2-digit", minute: "2-digit"}) + ". They are checked every four hours."));
   }
-  panel("Sources", [box]);
-};
+  let section = "";
+  for (const s of all) {
+    if (s.section !== section) parts.push(el("h2", null, section = s.section));
+    const row = el("article", "story source"), left = el("div"), body = el("div");
+    const h = el("h3"), a = el("a", null, s.name); if (safe(s.link)) { a.href = s.link; a.target = "_blank"; a.rel = "noopener"; } h.append(a);
+    const st = el("p", "status", s.status); st.dataset.s = s.status;
+    left.append(h, st);
+    if (s.latest.length) left.append(el("p", "count", `${s.month}${s.capped ? " or more" : ""} new in the last 30 days`));
+    if (s.note) body.append(el("p", "note", s.note));
+    if (s.about) body.append(el("p", null, s.about));
+    body.append(el("p", "how", s.how));
+    if (s.latest.length) {
+      const ul = el("ul", "latest");
+      for (const x of s.latest) {
+        const li = el("li"), l = el("a", null, x.title); if (safe(x.url)) { l.href = x.url; l.target = "_blank"; l.rel = "noopener"; }
+        li.append(l, el("span", null, ago(x.date))); ul.append(li);
+      }
+      body.append(ul);
+    }
+    row.append(left, body); parts.push(row);
+  }
+  $("page").replaceChildren(...parts);
+  $("app").classList.add("reading");
+  document.querySelector(".main").scrollTop = 0;
+}
+$("sourcesBtn").onclick = () => go("sources");
 
 $("promptBtn").onclick = async () => {
   panel("Prompt", [el("p", "empty", "Loading…")]);
@@ -150,11 +181,11 @@ async function start() {
   try { days = await api("/api/days"); } catch (e) { return; }
   show("app");
   const want = location.hash.slice(1);
-  await openDay(days.some((d) => d.day === want) ? want : (days[0] || {}).day);
+  await route(want);
   if (!want && window.matchMedia("(max-width:760px)").matches) $("app").classList.remove("reading");
   notifyState();
 }
-window.addEventListener("hashchange", () => { const d = location.hash.slice(1); if (days.some((x) => x.day === d)) openDay(d); });
+window.addEventListener("hashchange", () => route(location.hash.slice(1)));
 window.addEventListener("keydown", (e) => { if (e.key === "Escape") $("panel").classList.add("hide"); });
 $("loginForm").onsubmit = async (e) => {
   e.preventDefault();

@@ -6,7 +6,8 @@ deliver_and_verify.sh moves the parts into /root/brief/last-sent only after
 Telegram confirmed the delivery, so a new last-sent is a brief that really
 went out. Its parts are saved as days/<day>.json, and one push notification
 goes to every device that turned notifications on. Running twice on the same
-brief changes nothing (the parts' hash is kept).
+brief changes nothing (the parts' hash is kept). The morning email
+(mailer.py) goes out the same way once set_email.py has turned it on.
 """
 import datetime, glob, hashlib, json, os, re, sys
 
@@ -87,6 +88,22 @@ def main():
         state["notified"] = True
         save("archive.json", state)
         print(f"{day}: notified {n} device(s)")
+
+    # One email per brief, only while it is fresh: turning email on later in
+    # the day must not send an old brief. A failure is tried again next pass.
+    age = (datetime.datetime.now(datetime.timezone.utc) - sent).total_seconds()
+    if not state.get("mailed") and age < 3 * 3600 and state.get("mail_tries", 0) < 5:
+        import mailer
+        try:
+            to = mailer.send_day(day)
+        except Exception as e:
+            state["mail_tries"] = state.get("mail_tries", 0) + 1
+            print(f"{day}: email failed, try {state['mail_tries']} of 5: {type(e).__name__}: {str(e)[:160]}", file=sys.stderr)
+        else:
+            if to:
+                state["mailed"] = True
+                print(f"{day}: email sent")
+        save("archive.json", state)
 
 
 if __name__ == "__main__":

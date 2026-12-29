@@ -28,28 +28,6 @@ def password_ok(given):
     return hmac.compare_digest(h, rec["hash"])
 
 
-def sources():
-    """sources.md as sections of links, without the notes and examples."""
-    md = re.sub(r"<!--.*?-->", "", github("sources.md") or "", flags=re.S)
-    out, cur = [], None
-    names = {"1": "Blogs & news", "2": "YouTube channels", "3": "Podcasts", "5": "X accounts", "4": "One-time links"}
-    for line in md.splitlines():
-        m = re.match(r"^## (\d)\.", line)
-        if m:
-            cur = {"name": names.get(m.group(1), line[3:].strip()), "links": [], "paused": m.group(1) == "5"}
-            out.append(cur)
-        elif re.match(r"^###", line):
-            cur = None
-        elif cur is not None:
-            m = re.match(r"^-\s+(\S+)", line.strip())
-            if m:
-                link = m.group(1)
-                if not link.startswith("http"):
-                    link = "https://x.com/" + link.lstrip("@")
-                cur["links"].append(link)
-    return [s for s in out if s["links"]]
-
-
 class Handler(BaseHTTPRequestHandler):
     server_version = "aotw"
 
@@ -108,7 +86,7 @@ class Handler(BaseHTTPRequestHandler):
             f = os.path.join(DAYS, m.group(1) + ".json")
             return self.send(200, json.load(open(f, encoding="utf-8"))) if os.path.exists(f) else self.send(404, {"error": "no brief that day"})
         if path == "/api/sources":
-            return self.send(200, sources())
+            return self.send(200, load("sources.json", {"checked_at": "", "sources": []}))
         if path == "/api/prompt":
             return self.send(200, {"text": github("SYSTEM.md") or "The prompt could not be loaded from GitHub just now."})
         return self.send(404, {"error": "not found"})
