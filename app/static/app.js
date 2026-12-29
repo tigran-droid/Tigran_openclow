@@ -267,12 +267,16 @@ async function notifyState() {
 $("notifyBtn").onclick = async () => {
   const btn = $("notifyBtn");
   try {
-    if ((await Notification.requestPermission()) !== "granted") { btn.textContent = "Notifications blocked in the browser"; return; }
+    if ((await Notification.requestPermission()) !== "granted") { btn.textContent = "Blocked in browser settings"; return; }
     const reg = await navigator.serviceWorker.ready;
+    const was = await reg.pushManager.getSubscription();
     const {key} = await api("/api/push/key");
     const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({userVisibleOnly: true, applicationServerKey: b64(key)}));
     await api("/api/push/subscribe", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(sub)});
     await notifyState();
+    // Already on: a press shows a test on this device, so the button always answers.
+    await reg.showNotification(was ? "Notifications work here" : "Notifications are on", {body: "Your news will arrive like this every morning.", icon: "/icon-192.png", badge: "/icon-192.png", data: {url: "/"}, tag: "aotw-test-" + Date.now()});
+    btn.textContent = "Test sent, look for it"; setTimeout(notifyState, 5000);
   } catch (e) { if (e.message !== "login") btn.textContent = "Could not turn on, try again"; }
 };
 
