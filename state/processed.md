@@ -1471,3 +1471,16 @@ Anything listed here will not be collected again.
 - 2026-12-29 | https://www.youtube.com/watch?v=UVP0WLQx9ew | One rule tells a farmer to wait five days. The very next sentence says 24 hours.
 - 2026-12-29 | https://www.youtube.com/watch?v=WInK7sMtwck | Moonshots Hot Seat: Our Hardest Questions on P(Doom), Aliens, Cryo &amp; the Meaning of Life | EP #324
 - 2026-12-29 | https://www.youtube.com/watch?v=mWW3bJCUHug | Don't Trust, Verify: The Tech Needed for a US-China Pacing Treaty w/ Lucid Computing's Kristian Rönn
+- 2026-12-30 | https://bsky.app/profile/emollick.bsky.social/post/3n5ttnvfiw22y | @emollick.bsky.social — post
+- 2026-12-30 | https://bsky.app/profile/emollick.bsky.social/post/3n5szj2ztyk2y | @emollick.bsky.social — post
+- 2026-12-30 | https://www.youtube.com/watch?v=JvNhxEwfWo4 | Why I have mixed feelings about Anthropic...
+- 2026-12-30 | https://www.youtube.com/watch?v=_N596Tqg0oY | $500 month for 5–6 employees: The AI jobs disruption argument
+- 2026-12-30 | https://www.youtube.com/watch?v=koGxM6asj0U | These 5 Claude Skills Are the New SEO
+- 2026-12-30 | https://www.youtube.com/watch?v=_f9BfYdYLFU | People Are Using Claude to Fix Their WiFi?!
+- 2026-12-30 | https://www.youtube.com/watch?v=qP3nuKW7Hwo | How What Using AI Means Changed This Year
+- 2026-12-30 | https://www.youtube.com/watch?v=VTpt-OQl4NY | The silence surrounding the Fermi paradox is becoming deafening.
+- 2026-12-30 | https://www.youtube.com/watch?v=8taXFzDv8QA | With a P(doom) of 20%, finding a common foundation for human and AI reasoning becomes increasingly..
+- 2026-12-30 | https://www.youtube.com/watch?v=ts_J5G0E400 | The 2027 Singularity: China vs. U.S., Cyberattacks, Economic Outlooks, and Abundance | Live
+- 2026-12-30 | https://www.youtube.com/watch?v=LVxH_4Lhmq0 | If AWG had one year before being cryopreserved for 100 years, he’d devote it to a single problem
+- 2026-12-30 | https://www.youtube.com/watch?v=QI2mWnLooJ0 | 2026: The Last Normal Year? | AI:AM
+- 2026-12-30 | https://www.youtube.com/watch?v=mWW3bJCUHug | Don't Trust, Verify: The Tech Needed for a US-China Pacing Treaty w/ Lucid Computing's Kristian Rönn
