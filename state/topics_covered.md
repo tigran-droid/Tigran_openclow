@@ -2,6 +2,8 @@
 - 2026-12-30 | invented company policy | follow up on stale limits by tracing agent refusals to a human decision
 - 2026-12-30 | client context | use a reader who missed the AI chat to find private drafting details
 - 2026-12-30 | supplier rankings | change the cost of delay and remove the largest gain in a live board review
+- 2026-12-30 | computer access for agents | use a separate workspace and practise undoing changes
+- 2026-12-30 | showing a task to AI | distinguish visible movement from the reason for it
 
 - 2026-12-29 | AI migration continuity | find the disputed pricing decision in a half-written proposal
 - 2026-12-29 | recurring approval mistakes | check dependent templates when the limit changes
