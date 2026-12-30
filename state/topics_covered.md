@@ -1,3 +1,8 @@
+- 2026-12-30 | AI hours versus headcount | value the work turned down before equating machine hours with staff
+- 2026-12-30 | invented company policy | follow up on stale limits by tracing agent refusals to a human decision
+- 2026-12-30 | client context | use a reader who missed the AI chat to find private drafting details
+- 2026-12-30 | supplier rankings | change the cost of delay and remove the largest gain in a live board review
+
 - 2026-12-29 | AI migration continuity | find the disputed pricing decision in a half-written proposal
 - 2026-12-29 | recurring approval mistakes | check dependent templates when the limit changes
 - 2026-12-29 | board forecasts | measure completed bids instead of borrowing adoption percentages
