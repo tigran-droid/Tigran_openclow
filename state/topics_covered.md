@@ -1,3 +1,9 @@
+- 2026-12-31 | one-off AI fixes | remove a recurring delay instead of delegating every click
+- 2026-12-31 | silence in sales practice | let the learner handle an interruption before the AI coach speaks
+- 2026-12-31 | monthly assistant costs | repeat the job with the same supplier after derived notes expire
+- 2026-12-31 | missing review cases | follow up on review workload by planting a plausible error and tracking who sees it
+- 2026-12-31 | software inventories | trace a familiar icon to the actual app and account used
+- 2026-12-31 | ambiguous feature requests | put collaborators in different rooms to expose an unstated requirement
 - 2026-12-30 | AI hours versus headcount | value the work turned down before equating machine hours with staff
 - 2026-12-30 | invented company policy | follow up on stale limits by tracing agent refusals to a human decision
 - 2026-12-30 | client context | use a reader who missed the AI chat to find private drafting details
