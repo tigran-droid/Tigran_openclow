@@ -1484,3 +1484,16 @@ Anything listed here will not be collected again.
 - 2026-12-30 | https://www.youtube.com/watch?v=LVxH_4Lhmq0 | If AWG had one year before being cryopreserved for 100 years, he’d devote it to a single problem
 - 2026-12-30 | https://www.youtube.com/watch?v=QI2mWnLooJ0 | 2026: The Last Normal Year? | AI:AM
 - 2026-12-30 | https://www.youtube.com/watch?v=mWW3bJCUHug | Don't Trust, Verify: The Tech Needed for a US-China Pacing Treaty w/ Lucid Computing's Kristian Rönn
+- 2026-12-31 | https://bsky.app/profile/emollick.bsky.social/post/3n5vad7mkg22t | @emollick.bsky.social — post
+- 2026-12-31 | https://bsky.app/profile/emollick.bsky.social/post/3n5v4izv2zs2t | @emollick.bsky.social — post
+- 2026-12-31 | https://bsky.app/profile/emollick.bsky.social/post/3n5v4a5cju22t | @emollick.bsky.social — post
+- 2026-12-31 | https://www.youtube.com/watch?v=gUOe-SmydV8 | AI News + Vibe Coding Games With Chat
+- 2026-12-31 | https://www.youtube.com/watch?v=5Tkm88jI2ZY | I Built A Virtual World to Learn A Language
+- 2026-12-31 | https://www.youtube.com/watch?v=tWKSpiv7-z8 | Google's New Rules Could Make Outside AI Agents Forget Your Gmail Data
+- 2026-12-31 | https://www.youtube.com/watch?v=yqNgV3vsnsY | Anthropic Just Hit The Panic Button
+- 2026-12-31 | https://www.youtube.com/watch?v=9Fh08Al6QiA | Anthropic Just Hit the Panic Button
+- 2026-12-31 | https://www.youtube.com/watch?v=xvAwwZyyz0A | Stop Settling for Annoying Problems That AI Can Fix
+- 2026-12-31 | https://www.youtube.com/watch?v=YsWLutsREEI | WILL AI BE HOARDED?
+- 2026-12-31 | https://www.youtube.com/watch?v=21S6zPrDn6s | My kids are in ninth grade. I don’t want them handing their homework to ChatGPT
+- 2026-12-31 | https://www.youtube.com/watch?v=ApF-hizXWO4 | We put every mate in the hot seat, and it got intense.
+- 2026-12-31 | https://www.youtube.com/watch?v=CQEJ4wqBpVs | AI:AM: Was 2026 the Last Normal Year? METR on Anthropic, an Agent Wedding, the New Math, a Token Tax
