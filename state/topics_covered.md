@@ -1,6 +1,9 @@
 - 2027-01-01 | shared AI costs | judge a builder’s spending by the work other people can stop doing
 - 2027-01-01 | agricultural extension for AI | return at the next finance close to watch a colleague use the tool
 - 2027-01-01 | timing of legal review | follow up on planted errors by letting the reviewer direct the draft
+- 2027-01-01 | additional sales | follow up on declined work by testing whether outreach merely pulls orders forward
+- 2027-01-01 | restarting failed projects | specify a condition for retrying after diagnosing the cause
+- 2027-01-01 | proactive assistants | preserve the parts of a repeated task the user wants to keep
 - 2026-12-31 | one-off AI fixes | remove a recurring delay instead of delegating every click
 - 2026-12-31 | silence in sales practice | let the learner handle an interruption before the AI coach speaks
 - 2026-12-31 | monthly assistant costs | repeat the job with the same supplier after derived notes expire
