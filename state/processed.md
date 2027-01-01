@@ -1497,3 +1497,12 @@ Anything listed here will not be collected again.
 - 2026-12-31 | https://www.youtube.com/watch?v=21S6zPrDn6s | My kids are in ninth grade. I don’t want them handing their homework to ChatGPT
 - 2026-12-31 | https://www.youtube.com/watch?v=ApF-hizXWO4 | We put every mate in the hot seat, and it got intense.
 - 2026-12-31 | https://www.youtube.com/watch?v=CQEJ4wqBpVs | AI:AM: Was 2026 the Last Normal Year? METR on Anthropic, an Agent Wedding, the New Math, a Token Tax
+- 2027-01-01 | https://bsky.app/profile/emollick.bsky.social/post/3n5y5liwij32e | @emollick.bsky.social — post
+- 2027-01-01 | https://bsky.app/profile/emollick.bsky.social/post/3n5y5liwij22e | @emollick.bsky.social — post
+- 2027-01-01 | https://bsky.app/profile/emollick.bsky.social/post/3n5y5liwap22e | @emollick.bsky.social — post
+- 2027-01-01 | https://bsky.app/profile/emollick.bsky.social/post/3n5xgbzzkn22l | @emollick.bsky.social — post
+- 2027-01-01 | https://www.youtube.com/watch?v=rv4Y7M4uGGs | My Biggest 2027 AI Prediction
+- 2027-01-01 | https://www.youtube.com/watch?v=7act2C9Vwm0 | Y Combinator CEO Explains: The New Rules of Building a Company
+- 2027-01-01 | https://www.youtube.com/watch?v=3OdBShBpdpE | Anthropic Just Lost $200 Billion in 2 Days
+- 2027-01-01 | https://www.youtube.com/watch?v=V0F-nY5TC-8 | A 2027 AI Plan for Your Company
+- 2027-01-01 | https://www.youtube.com/watch?v=xc7uNGzR9-Q | A BUDDY ON YOUR SIDE
