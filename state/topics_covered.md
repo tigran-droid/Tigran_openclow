@@ -1,3 +1,7 @@
+- 2027-01-02 | marketing recruitment | test who challenges a successful campaign that drew the wrong buyers
+- 2027-01-02 | creative alternatives | let people try ideas too small to justify a change request
+- 2027-01-02 | private app previews | follow up on account inventories by making the intended user run the demo
+- 2027-01-02 | marketing director capacity | follow up on machine hours by booking the buyer’s attention for a campaign
 - 2027-01-01 | shared AI costs | judge a builder’s spending by the work other people can stop doing
 - 2027-01-01 | agricultural extension for AI | return at the next finance close to watch a colleague use the tool
 - 2027-01-01 | timing of legal review | follow up on planted errors by letting the reviewer direct the draft
