@@ -1506,3 +1506,8 @@ Anything listed here will not be collected again.
 - 2027-01-01 | https://www.youtube.com/watch?v=3OdBShBpdpE | Anthropic Just Lost $200 Billion in 2 Days
 - 2027-01-01 | https://www.youtube.com/watch?v=V0F-nY5TC-8 | A 2027 AI Plan for Your Company
 - 2027-01-01 | https://www.youtube.com/watch?v=xc7uNGzR9-Q | A BUDDY ON YOUR SIDE
+- 2027-01-02 | https://www.youtube.com/watch?v=djqWBt0TY1A | AI News: Anthropic Really Messed This Up
+- 2027-01-02 | https://www.youtube.com/watch?v=gkcx22Z7lqs | I Used Photoshop With NO HANDS
+- 2027-01-02 | https://www.youtube.com/watch?v=S2yB2qZddh8 | A 10 person team doing 100 people’s work
+- 2027-01-02 | https://www.youtube.com/watch?v=G7zEluBV9bo | 74% OVERHEAD
+- 2027-01-02 | https://www.youtube.com/watch?v=7w8n-Htbv2M | If my insurer can help keep my house from burning down, I’d rather it spend the money today.
