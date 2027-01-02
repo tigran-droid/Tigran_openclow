@@ -1,3 +1,5 @@
+- 2027-01-02 | assembled designs | check combined fit with the divider installed
+- 2027-01-02 | prevention budgets | compare the expense of spotting a missing detail at source with later rework
 - 2027-01-02 | marketing recruitment | test who challenges a successful campaign that drew the wrong buyers
 - 2027-01-02 | creative alternatives | let people try ideas too small to justify a change request
 - 2027-01-02 | private app previews | follow up on account inventories by making the intended user run the demo
